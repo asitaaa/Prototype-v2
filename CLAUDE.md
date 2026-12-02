@@ -21,17 +21,25 @@ Keeping them in step is mirror-on-request, not background automation: when he as
 to sync, read both sides, show him what differs, then copy across. Never run a
 silent one-way overwrite — either side may hold the newer note.
 
-## The live site is asita3
+## The live site is asita3, reached through Novamira
 
 The theme in `wordpress/larkline-estates/` is deployed to
-https://asita3.sg-host.com. The WPVibe account also holds aithal.me,
-darshini.art, asita2.sg-host.com and darshiniart.staging.wpmudev.host — none of
-them is the Larkline site, and picking one by assumption edits the wrong website.
-If asita3 shows as disconnected or read-only, ask Asit to re-approve it rather
-than falling back to another site.
+https://asita3.sg-host.com. Reach that site through the **Novamira** connector,
+not WPVibe: Novamira is authenticated against this install as WordPress user ID 1
+and has full read and write access, including PHP execution, the filesystem and
+WP-CLI. Asit's WPVibe account holds aithal.me, darshini.art, asita2.sg-host.com
+and darshiniart.staging.wpmudev.host — none of them is the Larkline site.
 
-That site has no WPVibe plugin installed, so content tools work over the REST API
-but file editing, draft themes and WP-CLI do not.
+Confirm you are on the right install by its fingerprint: active theme "Larkline
+Estates" by Pencilino, with Fluent Snippets, Pencilino and Speed Optimizer
+active.
+
+Novamira's own site instructions apply, and it serves them on every
+`discover-abilities` call: read the Pencilino instructions
+(`pencilino/get-instructions`) in full before building or changing the theme, put
+code snippets in Fluent Snippets rather than the sandbox, and ask before deleting
+anything from the database. Never modify the Novamira plugin or user ID 1's
+credentials — that cuts the connection being used to do the work.
 
 ## Who owns what on WordPress
 
