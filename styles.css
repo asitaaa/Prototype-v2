@@ -981,7 +981,7 @@ a:hover .media-frame img, .media-frame:hover img { transform: scale(1.04); }
 }
 .plan-keys-hint { margin-bottom: var(--size-8); }
 .plan-keys-list { list-style: none; margin: var(--size-0); padding: var(--size-0); }
-.plan-key {
+.plan-key, .tour-stop {
   border: var(--border-width) solid var(--primary-light-3);
   border-radius: var(--button-radius);
   padding: var(--size-4) var(--size-12);
@@ -991,11 +991,12 @@ a:hover .media-frame img, .media-frame:hover img { transform: scale(1.04); }
   font-size: var(--body-size-s);
   cursor: pointer;
 }
-.plan-key:hover, .plan-key[data-active="true"] {
+.plan-key:hover, .plan-key[data-active="true"],
+.tour-stop:hover, .tour-stop[data-active="true"] {
   border-color: var(--primary-brand-1);
   color: var(--primary-brand-1);
 }
-.plan-key:focus-visible { outline: var(--border-width-thick) solid var(--primary-brand-1); outline-offset: var(--size-4); }
+.plan-key:focus-visible, .tour-stop:focus-visible { outline: var(--border-width-thick) solid var(--primary-brand-1); outline-offset: var(--size-4); }
 @media (max-width: 34rem) {
   .plan-preview { grid-template-columns: minmax(0, 1fr); }
 }
@@ -1004,6 +1005,78 @@ a:hover .media-frame img, .media-frame:hover img { transform: scale(1.04); }
   .plan-preview-media[data-swapping="true"] img { opacity: 1; }
   .plan-keys { transition: none; }
 }
+
+/* ---------- Virtual tour (property page) ---------- */
+.tour-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-8);
+  padding: var(--size-0);
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.tour-dialog {
+  width: min(64rem, calc(100vw - var(--size-32)));
+  max-width: none;
+  max-height: calc(100dvh - var(--size-32));
+  padding: var(--size-24);
+  border: 0;
+  border-radius: var(--radius-l);
+  background-color: var(--primary-light-1);
+  box-shadow: 0 var(--size-20) var(--size-48) var(--shadow-tint-l);
+  /* Keeps a scroll gesture inside the tour from scrolling the page behind it. */
+  overscroll-behavior: contain;
+}
+/* Scoped to [open] so the rule cannot override the dialog's closed state. */
+.tour-dialog[open] { display: flex; flex-direction: column; gap: var(--size-16); }
+.tour-dialog::backdrop {
+  background-color: var(--overlay-dark-strong);
+  /* ::backdrop is not a scroll container until it has an overflow value. */
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.tour-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-40);
+  height: var(--size-40);
+  color: var(--primary-dark-2);
+  background: none;
+  border: var(--border-width) solid var(--primary-light-3);
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color var(--speed-fast) var(--ease), color var(--speed-fast) var(--ease);
+}
+.tour-close:hover { color: var(--primary-dark-1); background-color: var(--primary-light-2); }
+
+.tour-stage {
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  border-radius: var(--radius-m);
+  background-color: var(--primary-light-2);
+  scrollbar-width: thin;
+  touch-action: pan-x;
+  cursor: grab;
+}
+.tour-stage[data-dragging="true"] { cursor: grabbing; }
+.tour-stage:focus-visible { outline: var(--border-width-thick) solid var(--primary-brand-1); outline-offset: var(--size-4); }
+.tour-pano {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  user-select: none;
+}
+.tour-stops { list-style: none; margin: var(--size-0); padding: var(--size-0); }
+.tour-foot { flex: none; }
 
 /* ---------- Mobile contact bar (property page) ---------- */
 .contact-bar {

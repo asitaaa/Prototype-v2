@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2.4">
+  <link rel="stylesheet" href="styles.css?v=2.5">
 </head>
 <body class="has-contact-bar">
 
@@ -19,6 +19,7 @@
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8L4 20z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 10.5c.5 1.6 2 3.1 3.6 3.6l1.1-1 1.8.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tour" viewBox="0 0 24 24"><path d="M3.5 7.3c5.7-1.4 11.3-1.4 17 0v9.4c-5.7 1.4-11.3 1.4-17 0V7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6.8 14.2l2.7-2.7 2.3 2.3 1.9-1.9 2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -260,6 +261,12 @@
               <span>Illustrative plan and staging photos for the prototype. The seller's plan and photos go here.</span>
             </figcaption>
           </figure>
+          <p class="body-s body-on-light">
+            <button class="text-link link-on-light tour-open" type="button" command="show-modal" commandfor="tour-dialog" data-tour-open>
+              <svg class="icon" aria-hidden="true"><use href="#i-tour"/></svg>
+              Walk through the house in a virtual tour
+            </button>
+          </p>
         </div>
       </div>
 
@@ -388,6 +395,33 @@
 <button class="to-top" type="button" data-to-top data-visible="false" aria-label="Back to top">
   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
+
+<!-- Virtual tour: opens over the page from the link under the floor plan -->
+<dialog class="tour-dialog" id="tour-dialog" closedby="any" aria-labelledby="tour-title">
+  <div class="tour-head flex-row flex-align-center flex-justify-between gap-16">
+    <div class="flex-column gap-4">
+      <h1 id="tour-title" class="title-6 heading-on-light">Virtual tour</h1>
+      <p class="body-s detail-on-light">Orange Avenue Ranch &#183; drag sideways to look around</p>
+    </div>
+    <button class="tour-close" type="button" command="close" commandfor="tour-dialog" data-tour-close aria-label="Close the virtual tour">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+  </div>
+
+  <div class="tour-stage" data-tour-stage role="region" tabindex="0" autofocus aria-label="Panorama. Drag sideways, or use the arrow keys, to look around.">
+    <img class="tour-pano" data-tour-pano src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&amp;fit=crop&amp;w=2400&amp;h=800&amp;q=70" alt="Panorama of the open living room, looking toward the dining area and the patio doors." decoding="async">
+  </div>
+
+  <div class="tour-foot flex-column gap-12">
+    <ul class="tour-stops flex-row flex-wrap gap-8">
+          <li><button class="tour-stop" type="button" data-tour-stop="living" data-active="true">Living room</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="kitchen">Kitchen</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="primary-bedroom">Primary bedroom</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="patio">Patio</button></li>
+    </ul>
+    <p class="body-s detail-on-light">Placeholder panoramas for the prototype. The seller's own 360&#176; tour goes here.</p>
+  </div>
+</dialog>
 
 <script>
 document.querySelectorAll('.nav-panel a').forEach(function (a) {
@@ -521,6 +555,93 @@ document.querySelectorAll('.nav-panel a').forEach(function (a) {
   plan.addEventListener('focusout', function (e) {
     if (!plan.contains(e.relatedTarget)) paint(pinned);
   });
+})();
+/* Virtual tour: pick a stop, drag the panorama sideways, light dismiss. */
+(function () {
+  var dialog = document.getElementById('tour-dialog');
+  if (!dialog) return;
+  var stage = dialog.querySelector('[data-tour-stage]');
+  var pano = dialog.querySelector('[data-tour-pano]');
+
+  var native = 'commandForElement' in HTMLButtonElement.prototype;
+  var open = document.querySelector('[data-tour-open]');
+  var close = dialog.querySelector('[data-tour-close]');
+
+  /* The panorama is wider than the frame, so every stop starts looking straight ahead. */
+  function centre() {
+    if (stage) stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
+  }
+
+  if (open) open.addEventListener('click', function () {
+    /* Browsers without invoker commands need the dialog opened by hand. */
+    if (!native) dialog.showModal();
+    requestAnimationFrame(centre);
+  });
+  if (close && !native) close.addEventListener('click', function () { dialog.close(); });
+
+  /* Safari has no closedby yet, so clicking outside the panel is added by hand. */
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    var pressedOutside = false;
+    var outside = function (e) {
+      var r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    dialog.addEventListener('pointerdown', function (e) { pressedOutside = outside(e); });
+    dialog.addEventListener('pointerup', function (e) { if (pressedOutside && outside(e)) dialog.close(); });
+  }
+
+  var stops = {
+    "living": {
+      "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2400&h=800&q=70",
+      "alt": "Panorama of the open living room, looking toward the dining area and the patio doors."
+    },
+    "kitchen": {
+      "src": "https://images.unsplash.com/photo-1556912173-3bb406ef7e77?auto=format&fit=crop&w=2400&h=800&q=70",
+      "alt": "Panorama of the kitchen, counters and island facing the dining end of the room."
+    },
+    "primary-bedroom": {
+      "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=2400&h=800&q=70",
+      "alt": "Panorama of the primary bedroom, windows on the street side and the door to its own bath."
+    },
+    "patio": {
+      "src": "https://images.unsplash.com/photo-1600573472550-8090b5e0745e?auto=format&fit=crop&w=2400&h=800&q=70",
+      "alt": "Panorama of the back patio, looking across the yard to the house."
+    }
+  };
+
+  if (pano) pano.addEventListener('load', centre);
+
+  dialog.querySelectorAll('[data-tour-stop]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var stop = stops[btn.getAttribute('data-tour-stop')];
+      if (!stop || !pano) return;
+      dialog.querySelectorAll('[data-tour-stop]').forEach(function (b) { b.removeAttribute('data-active'); });
+      btn.setAttribute('data-active', 'true');
+      pano.src = stop.src;
+      pano.alt = stop.alt;
+    });
+  });
+
+  /* Drag to pan, so looking around does not depend on a trackpad or a scrollbar. */
+  if (stage) {
+    var dragging = false, startX = 0, startLeft = 0;
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true;
+      startX = e.clientX;
+      startLeft = stage.scrollLeft;
+      stage.setAttribute('data-dragging', 'true');
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      stage.scrollLeft = startLeft - (e.clientX - startX);
+    });
+    var end = function () { dragging = false; stage.removeAttribute('data-dragging'); };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+    stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  }
 })();
 </script>
 </body>
