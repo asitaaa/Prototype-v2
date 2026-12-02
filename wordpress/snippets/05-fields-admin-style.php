@@ -119,6 +119,17 @@ function larkline_fields_admin_css() {
 /* Thumbnail on the left, Choose and Remove beside it, centred together. */
 .larkline-media { display: flex; align-items: center; gap: 8px; }
 
+/* A room row carries more than a label, so its fields stack inside the row. */
+.larkline-repeater__row--room { align-items: start; }
+.larkline-repeater__row--room > .larkline-handle,
+.larkline-repeater__row--room > .larkline-media,
+.larkline-repeater__row--room > .larkline-row-actions { margin-top: 18px; }
+.larkline-room-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px 16px; min-width: 0; }
+.larkline-spot { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; }
+.larkline-spot__inputs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.larkline-spot__one { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.larkline-spot__one label { font-size: 12px; color: var(--larkline-muted); }
+
 .larkline-row-actions { display: flex; align-items: center; gap: 4px; }
 .larkline-icon-btn {
 	display: grid;
@@ -145,9 +156,12 @@ function larkline_fields_admin_css() {
 @media (max-width: 782px) {
 	.larkline-row { grid-template-columns: minmax(0, 1fr); }
 	.larkline-repeater__row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "handle media" "field field" "actions actions"; }
+	.larkline-room-fields { grid-template-columns: minmax(0, 1fr); }
+	.larkline-spot__inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.larkline-repeater__row > .larkline-handle { grid-area: handle; }
 	.larkline-repeater__row > .larkline-media { grid-area: media; }
 	.larkline-repeater__row > .larkline-field { grid-area: field; }
+	.larkline-repeater__row > .larkline-room-fields { grid-area: field; }
 	.larkline-repeater__row > .larkline-row-actions { grid-area: actions; justify-content: flex-end; }
 }
 CSS;

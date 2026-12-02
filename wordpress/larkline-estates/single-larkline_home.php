@@ -32,7 +32,9 @@ while ( have_posts() ) :
 	$features  = array_filter( array_map( 'trim', explode( "\n", (string) larkline_meta( $home_id, 'features' ) ) ) );
 	$around    = array_filter( array_map( 'trim', explode( "\n", (string) larkline_meta( $home_id, 'around' ) ) ) );
 	$note      = larkline_meta( $home_id, 'agent_note' );
-	$tour      = function_exists( 'larkline_home_tour' ) ? larkline_home_tour( $home_id ) : array();
+	$rooms     = function_exists( 'larkline_home_rooms' ) ? larkline_home_rooms( $home_id ) : array();
+	$spots     = array_filter( $rooms, 'larkline_room_has_spot' );
+	$plan_rest_id = has_post_thumbnail( $home_id ) ? (int) get_post_thumbnail_id( $home_id ) : ( $rooms ? (int) $rooms[0]['image'] : 0 );
 	$plan_id   = (int) larkline_meta( $home_id, 'floor_plan', 0 );
 	$plan_note = larkline_meta( $home_id, 'floor_plan_note' );
 	$gallery   = array_filter( array_map( 'absint', explode( ',', (string) larkline_meta( $home_id, 'gallery' ) ) ) );
@@ -265,13 +267,71 @@ while ( have_posts() ) :
 								?>
 							</h2>
 							<figure class="pcl-bg-light-2 pcl-rounded-l pcl-pad-24 pcl-flex-column pcl-gap-16">
-								<div class="plan-frame">
-									<?php
-									larkline_region_open( 'wordpress', $edit, 'name:_larkline_floor_plan', __( 'Floor plan', 'larkline-estates' ) );
-									echo wp_get_attachment_image( $plan_id, 'large', false, array( 'class' => 'plan-image', 'loading' => 'lazy' ) );
-									larkline_region_close();
-									?>
+								<div class="plan-layout pcl-gap-24"<?php echo $spots ? ' data-plan' : ''; ?>>
+									<div class="plan-frame">
+										<div class="plan-stage">
+											<?php
+											larkline_region_open( 'wordpress', $edit, 'name:_larkline_floor_plan', __( 'Floor plan', 'larkline-estates' ) );
+											echo wp_get_attachment_image( $plan_id, 'large', false, array( 'class' => 'plan-image', 'loading' => 'lazy' ) );
+											larkline_region_close();
+											?>
+
+											<?php if ( $spots ) : ?>
+												<?php
+												larkline_region_open( 'wordpress', $edit, 'name:_larkline_rooms', __( 'Rooms on the plan', 'larkline-estates' ) );
+												?>
+												<div class="plan-spots">
+													<?php foreach ( $spots as $index => $room ) : ?>
+														<button class="plan-spot" type="button" data-room="<?php echo esc_attr( $index ); ?>" data-src="<?php echo esc_url( (string) wp_get_attachment_image_url( $room['image'], 'larkline-card' ) ); ?>" data-label="<?php echo esc_attr( $room['label'] ); ?>" data-note="<?php echo esc_attr( $room['note'] ); ?>" style="<?php printf( 'left:%1$s%%;top:%2$s%%;width:%3$s%%;height:%4$s%%', esc_attr( $room['x'] ), esc_attr( $room['y'] ), esc_attr( $room['w'] ), esc_attr( $room['h'] ) ); ?>">
+															<span class="visually-hidden"><?php echo esc_html( $room['label'] ); ?></span>
+														</button>
+													<?php endforeach; ?>
+												</div>
+												<?php larkline_region_close(); ?>
+											<?php endif; ?>
+										</div>
+									</div>
+
+									<?php if ( $spots ) : ?>
+										<div class="plan-preview pcl-gap-20">
+											<div class="plan-preview-media ratio-4-3 pcl-rounded-m">
+												<?php
+												echo wp_get_attachment_image(
+													$plan_rest_id,
+													'larkline-card',
+													false,
+													array( 'data-plan-img' => '1', 'loading' => 'lazy', 'decoding' => 'async' )
+												);
+												?>
+											</div>
+											<div class="plan-preview-copy pcl-flex-column pcl-gap-8">
+												<p class="pcl-title-6 pcl-heading-on-light" data-plan-title>
+													<?php
+													larkline_text(
+														'property.labels.plan_rest_title',
+														array(
+															'label'   => __( 'Property: floor plan preview title', 'larkline-estates' ),
+															'default' => __( 'The whole house', 'larkline-estates' ),
+														)
+													);
+													?>
+												</p>
+												<p class="pcl-body-s pcl-detail-on-light" data-plan-text aria-live="polite">
+													<?php
+													larkline_text(
+														'property.labels.plan_rest_text',
+														array(
+															'label'   => __( 'Property: floor plan preview text', 'larkline-estates' ),
+															'default' => __( 'Point at a room on the plan to see how that space could look once it is furnished.', 'larkline-estates' ),
+														)
+													);
+													?>
+												</p>
+											</div>
+										</div>
+									<?php endif; ?>
 								</div>
+
 								<?php
 								if ( $plan_note ) {
 									larkline_region_open( 'wordpress', $edit, 'name:_larkline_floor_plan_note', __( 'Floor plan note', 'larkline-estates' ) );
@@ -281,23 +341,24 @@ while ( have_posts() ) :
 								?>
 							</figure>
 
-							<?php if ( $tour ) : ?>
-								<p class="pcl-body-s pcl-body-on-light">
-									<button class="pcl-text-link pcl-link-on-light tour-open" type="button" command="show-modal" commandfor="tour-dialog" data-tour-open>
-										<?php larkline_icon( 'tour' ); ?>
-										<?php
-										larkline_text(
-											'property.labels.virtual_tour_link',
-											array(
-												'label'   => __( 'Property: virtual tour link', 'larkline-estates' ),
-												'default' => __( 'Walk through the house in a virtual tour', 'larkline-estates' ),
-											)
-										);
-										?>
-									</button>
-								</p>
-							<?php endif; ?>
 						</div>
+					<?php endif; ?>
+
+					<?php if ( $rooms ) : ?>
+						<p class="pcl-body-s pcl-body-on-light">
+							<button class="pcl-text-link pcl-link-on-light tour-open" type="button" command="show-modal" commandfor="tour-dialog" data-tour-open>
+						<?php larkline_icon( 'tour' ); ?>
+						<?php
+						larkline_text(
+							'property.labels.virtual_tour_link',
+							array(
+								'label'   => __( 'Property: virtual tour link', 'larkline-estates' ),
+								'default' => __( 'Walk through the house in a virtual tour', 'larkline-estates' ),
+							)
+						);
+						?>
+							</button>
+						</p>
 					<?php endif; ?>
 				</div>
 
@@ -480,8 +541,8 @@ while ( have_posts() ) :
 		</section>
 	</main>
 
-	<?php if ( $tour ) : ?>
-		<?php $first = $tour[0]; ?>
+	<?php if ( $rooms ) : ?>
+		<?php $first = $rooms[0]; ?>
 		<dialog class="tour-dialog" id="tour-dialog" closedby="any" aria-labelledby="tour-title">
 			<div class="tour-head pcl-flex-row pcl-flex-align-center pcl-flex-justify-between pcl-gap-16">
 				<div class="pcl-flex-column pcl-gap-4">
@@ -503,34 +564,34 @@ while ( have_posts() ) :
 							'property.labels.virtual_tour_hint',
 							array(
 								'label'   => __( 'Property: virtual tour hint', 'larkline-estates' ),
-								'default' => __( 'drag sideways to look around', 'larkline-estates' ),
+								'default' => __( 'pick a room to see it', 'larkline-estates' ),
 							)
 						);
 						?>
 					</p>
 				</div>
-				<button class="tour-close" type="button" command="close" commandfor="tour-dialog" data-tour-close aria-label="<?php echo esc_attr( larkline_get_text( 'property.labels.virtual_tour_close', __( 'Close the virtual tour', 'larkline-estates' ) ) ); ?>">
+				<button class="tour-close" type="button" autofocus command="close" commandfor="tour-dialog" data-tour-close aria-label="<?php echo esc_attr( larkline_get_text( 'property.labels.virtual_tour_close', __( 'Close the virtual tour', 'larkline-estates' ) ) ); ?>">
 					<?php larkline_icon( 'close' ); ?>
 				</button>
 			</div>
 
-			<div class="tour-stage" data-tour-stage role="region" tabindex="0" autofocus aria-label="<?php echo esc_attr( larkline_get_text( 'property.labels.virtual_tour_stage', __( 'Panorama. Drag sideways, or use the arrow keys, to look around.', 'larkline-estates' ) ) ); ?>">
+			<div class="tour-stage" data-tour-stage>
 				<?php
 				larkline_region_open( 'wordpress', $edit, 'name:_larkline_tour', __( 'Virtual tour', 'larkline-estates' ) );
 				echo wp_get_attachment_image(
 					$first['image'],
 					'full',
 					false,
-					array( 'class' => 'tour-pano', 'data-tour-pano' => '1', 'decoding' => 'async' )
+					array( 'class' => 'tour-photo', 'data-tour-photo' => '1', 'decoding' => 'async' )
 				);
 				larkline_region_close();
 				?>
 			</div>
 
 			<div class="tour-foot pcl-flex-column pcl-gap-12">
-				<?php if ( count( $tour ) > 1 ) : ?>
+				<?php if ( count( $rooms ) > 1 ) : ?>
 					<ul class="tour-stops pcl-flex-row pcl-flex-wrap pcl-gap-8">
-						<?php foreach ( $tour as $index => $stop ) : ?>
+						<?php foreach ( $rooms as $index => $stop ) : ?>
 							<li>
 								<button class="tour-stop" type="button" data-tour-stop="<?php echo esc_attr( $index ); ?>" data-src="<?php echo esc_url( (string) wp_get_attachment_image_url( $stop['image'], 'full' ) ); ?>" data-alt="<?php echo esc_attr( (string) get_post_meta( $stop['image'], '_wp_attachment_image_alt', true ) ); ?>"<?php echo 0 === $index ? ' data-active="true"' : ''; ?>>
 									<?php echo esc_html( '' !== $stop['label'] ? $stop['label'] : sprintf( /* translators: %d: stop number */ __( 'Stop %d', 'larkline-estates' ), $index + 1 ) ); ?>
@@ -546,7 +607,7 @@ while ( have_posts() ) :
 						'property.labels.virtual_tour_note',
 						array(
 							'label'   => __( 'Property: virtual tour note', 'larkline-estates' ),
-							'default' => __( 'Panoramas supplied by the seller.', 'larkline-estates' ),
+							'default' => __( 'Room photos supplied by the seller.', 'larkline-estates' ),
 						)
 					);
 					?>

@@ -41,13 +41,13 @@ add_action(
 
 		register_post_meta(
 			'larkline_home',
-			'_larkline_tour',
+			'_larkline_rooms',
 			array(
 				'type'              => 'array',
 				'single'            => true,
 				'default'           => array(),
 				'show_in_rest'      => false,
-				'sanitize_callback' => 'larkline_home_sanitize_tour',
+				'sanitize_callback' => 'larkline_home_sanitize_rooms',
 				'auth_callback'     => function () {
 					return current_user_can( 'edit_posts' );
 				},
@@ -99,14 +99,16 @@ function larkline_home_field_list() {
 }
 
 /**
- * Clean a set of virtual tour stops: an ordered list of panoramas, each with
- * the attachment it shows and the label on its button. A row without an image
- * is dropped, so an empty row never reaches the front end.
+ * Clean a listing's rooms: an ordered list, each with the photo it shows, its
+ * label, a sentence about it, and optionally where it sits on the floor plan
+ * as percentages of the plan image. A row without a photo is dropped, so an
+ * empty row never reaches the front end. A room with no width or height has no
+ * hotspot; it still appears in the tour.
  *
  * @param mixed $rows Raw rows.
  * @return array
  */
-function larkline_home_sanitize_tour( $rows ) {
+function larkline_home_sanitize_rooms( $rows ) {
 	if ( ! is_array( $rows ) ) {
 		return array();
 	}
@@ -124,9 +126,26 @@ function larkline_home_sanitize_tour( $rows ) {
 			continue;
 		}
 
+		$box = array();
+
+		foreach ( array( 'x', 'y', 'w', 'h' ) as $side ) {
+			$value = isset( $row[ $side ] ) ? trim( (string) $row[ $side ] ) : '';
+			$box[ $side ] = ( '' === $value ) ? 0.0 : min( 100, max( 0, round( (float) $value, 2 ) ) );
+		}
+
+		// Without a width and a height there is nothing to point at on the plan.
+		if ( $box['w'] <= 0 || $box['h'] <= 0 ) {
+			$box = array( 'x' => 0.0, 'y' => 0.0, 'w' => 0.0, 'h' => 0.0 );
+		}
+
 		$clean[] = array(
 			'image' => $image,
 			'label' => isset( $row['label'] ) ? sanitize_text_field( $row['label'] ) : '',
+			'note'  => isset( $row['note'] ) ? sanitize_text_field( $row['note'] ) : '',
+			'x'     => $box['x'],
+			'y'     => $box['y'],
+			'w'     => $box['w'],
+			'h'     => $box['h'],
 		);
 	}
 
@@ -134,13 +153,23 @@ function larkline_home_sanitize_tour( $rows ) {
 }
 
 /**
- * The virtual tour stops of a listing, in order, ready to render.
+ * The rooms of a listing, in order, ready to render.
  *
  * @param int $post_id Home post ID.
  * @return array
  */
-function larkline_home_tour( $post_id ) {
-	return larkline_home_sanitize_tour( get_post_meta( $post_id, '_larkline_tour', true ) );
+function larkline_home_rooms( $post_id ) {
+	return larkline_home_sanitize_rooms( get_post_meta( $post_id, '_larkline_rooms', true ) );
+}
+
+/**
+ * Does this room sit somewhere on the floor plan?
+ *
+ * @param array $room One room.
+ * @return bool
+ */
+function larkline_room_has_spot( $room ) {
+	return ! empty( $room['w'] ) && ! empty( $room['h'] );
 }
 
 add_action(
@@ -226,42 +255,74 @@ function larkline_home_meta_box( $post ) {
 
 	echo '</tbody></table>';
 
-	larkline_home_tour_field( $post );
+	larkline_home_rooms_field( $post );
 }
 
 /**
- * One row of the virtual tour repeater.
+ * One room in the repeater.
  *
- * @param int    $index Row position, or -1 for the blank template row.
- * @param int    $image Attachment ID.
- * @param string $label Button label.
+ * @param int   $index Row position, or -1 for the blank template row.
+ * @param array $room  Saved values.
  */
-function larkline_home_tour_row( $index, $image = 0, $label = '' ) {
-	$name  = '_larkline_tour[' . ( $index < 0 ? '__i__' : (int) $index ) . ']';
+function larkline_home_room_row( $index, $room = array() ) {
+	$room  = wp_parse_args( $room, array( 'image' => 0, 'label' => '', 'note' => '', 'x' => '', 'y' => '', 'w' => '', 'h' => '' ) );
+	$slot  = ( $index < 0 ) ? '__i__' : (int) $index;
+	$name  = '_larkline_rooms[' . $slot . ']';
+	$uid   = 'larkline-room-' . ( $index < 0 ? 'x' : (int) $index );
+	$image = (int) $room['image'];
 	$thumb = $image ? wp_get_attachment_image( $image, 'thumbnail' ) : '';
 
 	?>
-	<div class="larkline-repeater__row">
+	<div class="larkline-repeater__row larkline-repeater__row--room">
 		<span class="larkline-handle" aria-hidden="true">
 			<svg viewBox="0 0 16 16"><circle cx="5" cy="3" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="13" r="1.4"/><circle cx="11" cy="13" r="1.4"/></svg>
 		</span>
 
 		<span class="larkline-media">
-			<span class="larkline-thumb" data-empty="<?php esc_attr_e( 'No image', 'larkline' ); ?>"><?php
-				echo $thumb ? wp_kses_post( $thumb ) : esc_html__( 'No image', 'larkline' );
+			<span class="larkline-thumb" data-empty="<?php esc_attr_e( 'No photo', 'larkline' ); ?>"><?php
+				echo $thumb ? wp_kses_post( $thumb ) : esc_html__( 'No photo', 'larkline' );
 			?></span>
-			<button type="button" class="larkline-icon-btn" data-media-choose data-title="<?php esc_attr_e( 'Choose a panorama', 'larkline' ); ?>" data-button="<?php esc_attr_e( 'Use image', 'larkline' ); ?>" aria-label="<?php esc_attr_e( 'Choose image', 'larkline' ); ?>">
+			<button type="button" class="larkline-icon-btn" data-media-choose data-title="<?php esc_attr_e( 'Choose a room photo', 'larkline' ); ?>" data-button="<?php esc_attr_e( 'Use photo', 'larkline' ); ?>" aria-label="<?php esc_attr_e( 'Choose photo', 'larkline' ); ?>">
 				<svg viewBox="0 0 20 20"><path d="M3 4h14v12H3V4zm1.5 1.5v7l3-3 2.5 2.5L13 9l1.5 1.5v-5h-10zM7 7.75a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
 			</button>
-			<button type="button" class="larkline-icon-btn" data-media-remove aria-label="<?php esc_attr_e( 'Remove image', 'larkline' ); ?>">
+			<button type="button" class="larkline-icon-btn" data-media-remove aria-label="<?php esc_attr_e( 'Remove photo', 'larkline' ); ?>">
 				<svg viewBox="0 0 20 20"><path d="M5.3 4.2l10.5 10.5-1.1 1.1L4.2 5.3z"/><path d="M15.8 5.3L5.3 15.8l-1.1-1.1L14.7 4.2z"/></svg>
 			</button>
 		</span>
 
-		<span class="larkline-field">
-			<label class="larkline-field__label" for="<?php echo esc_attr( 'larkline-tour-label-' . ( $index < 0 ? 'x' : (int) $index ) ); ?>"><?php esc_html_e( 'Label on the button', 'larkline' ); ?></label>
-			<input type="text" id="<?php echo esc_attr( 'larkline-tour-label-' . ( $index < 0 ? 'x' : (int) $index ) ); ?>" data-field="label" name="<?php echo esc_attr( $name . '[label]' ); ?>" value="<?php echo esc_attr( $label ); ?>" placeholder="<?php esc_attr_e( 'Living room', 'larkline' ); ?>">
-			<input type="hidden" data-field="image" name="<?php echo esc_attr( $name . '[image]' ); ?>" value="<?php echo esc_attr( $image ? (int) $image : '' ); ?>">
+		<span class="larkline-room-fields">
+			<span class="larkline-field">
+				<label class="larkline-field__label" for="<?php echo esc_attr( $uid . '-label' ); ?>"><?php esc_html_e( 'Room', 'larkline' ); ?></label>
+				<input type="text" id="<?php echo esc_attr( $uid . '-label' ); ?>" data-field="label" name="<?php echo esc_attr( $name . '[label]' ); ?>" value="<?php echo esc_attr( $room['label'] ); ?>" placeholder="<?php esc_attr_e( 'Kitchen', 'larkline' ); ?>">
+			</span>
+
+			<span class="larkline-field">
+				<label class="larkline-field__label" for="<?php echo esc_attr( $uid . '-note' ); ?>"><?php esc_html_e( 'What to say about it', 'larkline' ); ?></label>
+				<input type="text" id="<?php echo esc_attr( $uid . '-note' ); ?>" data-field="note" name="<?php echo esc_attr( $name . '[note]' ); ?>" value="<?php echo esc_attr( $room['note'] ); ?>" placeholder="<?php esc_attr_e( 'Counters down both long walls, sink under the window.', 'larkline' ); ?>">
+			</span>
+
+			<span class="larkline-spot">
+				<span class="larkline-field__label"><?php esc_html_e( 'Where it is on the plan', 'larkline' ); ?></span>
+				<span class="larkline-spot__inputs">
+					<?php
+					$sides = array(
+						'x' => __( 'Left %', 'larkline' ),
+						'y' => __( 'Top %', 'larkline' ),
+						'w' => __( 'Width %', 'larkline' ),
+						'h' => __( 'Height %', 'larkline' ),
+					);
+					foreach ( $sides as $side => $side_label ) :
+						?>
+						<span class="larkline-spot__one">
+							<label for="<?php echo esc_attr( $uid . '-' . $side ); ?>"><?php echo esc_html( $side_label ); ?></label>
+							<input type="number" id="<?php echo esc_attr( $uid . '-' . $side ); ?>" data-field="<?php echo esc_attr( $side ); ?>" name="<?php echo esc_attr( $name . '[' . $side . ']' ); ?>" value="<?php echo esc_attr( '' === $room[ $side ] || 0 == $room[ $side ] ? '' : $room[ $side ] ); ?>" min="0" max="100" step="0.01" inputmode="decimal">
+						</span>
+					<?php endforeach; ?>
+				</span>
+				<span class="larkline-field__help"><?php esc_html_e( 'Leave width or height empty and the room has no spot on the plan. It still shows in the tour.', 'larkline' ); ?></span>
+			</span>
+
+			<input type="hidden" data-field="image" name="<?php echo esc_attr( $name . '[image]' ); ?>" value="<?php echo esc_attr( $image ? $image : '' ); ?>">
 		</span>
 
 		<span class="larkline-row-actions">
@@ -271,10 +332,10 @@ function larkline_home_tour_row( $index, $image = 0, $label = '' ) {
 			<button type="button" class="larkline-icon-btn" data-move="down" aria-label="<?php esc_attr_e( 'Move down', 'larkline' ); ?>">
 				<svg viewBox="0 0 20 20"><path d="M10 15l-5-6h10z"/></svg>
 			</button>
-			<button type="button" class="larkline-icon-btn" data-repeater-duplicate aria-label="<?php esc_attr_e( 'Duplicate stop', 'larkline' ); ?>">
+			<button type="button" class="larkline-icon-btn" data-repeater-duplicate aria-label="<?php esc_attr_e( 'Duplicate room', 'larkline' ); ?>">
 				<svg viewBox="0 0 20 20"><path d="M7 3h9v9h-2V5H7V3z"/><path d="M4 6h9v9H4V6zm1.5 1.5v6h6v-6h-6z"/></svg>
 			</button>
-			<button type="button" class="larkline-icon-btn" data-repeater-remove aria-label="<?php esc_attr_e( 'Delete stop', 'larkline' ); ?>">
+			<button type="button" class="larkline-icon-btn" data-repeater-remove aria-label="<?php esc_attr_e( 'Delete room', 'larkline' ); ?>">
 				<svg viewBox="0 0 20 20"><path d="M8 2h4v1.5h4V5H4V3.5h4V2zM5.5 6.5h9l-.7 10.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5.5 6.5z"/></svg>
 			</button>
 		</span>
@@ -283,35 +344,36 @@ function larkline_home_tour_row( $index, $image = 0, $label = '' ) {
 }
 
 /**
- * The virtual tour: the panoramas behind the link under the floor plan.
+ * The rooms of a listing: what the floor plan previews on hover, and what the
+ * virtual tour shows.
  *
  * @param WP_Post $post Current listing.
  */
-function larkline_home_tour_field( $post ) {
-	$rows = larkline_home_tour( $post->ID );
+function larkline_home_rooms_field( $post ) {
+	$rooms = larkline_home_rooms( $post->ID );
 	?>
 	<div class="larkline-fields">
 		<section class="larkline-section">
-			<h2 class="larkline-section__title"><?php esc_html_e( 'Virtual tour', 'larkline' ); ?></h2>
+			<h2 class="larkline-section__title"><?php esc_html_e( 'Rooms', 'larkline' ); ?></h2>
 
-			<div class="larkline-repeater" data-name="_larkline_tour" data-max="12">
-				<input type="hidden" name="_larkline_tour_present" value="1">
-				<p class="larkline-field__help"><?php esc_html_e( 'Panoramas a visitor looks around by dragging sideways, behind the link under the floor plan. Use wide images, about three times as wide as they are tall. With no stops the link does not appear.', 'larkline' ); ?></p>
+			<div class="larkline-repeater" data-name="_larkline_rooms" data-max="20">
+				<input type="hidden" name="_larkline_rooms_present" value="1">
+				<p class="larkline-field__help"><?php esc_html_e( 'One row per room. Each one is a stop in the virtual tour, and the ones given a place on the plan light up when a visitor points at them. With no rooms there is no tour link.', 'larkline' ); ?></p>
 
 				<div class="larkline-repeater__list">
-					<?php foreach ( $rows as $index => $row ) : ?>
-						<?php larkline_home_tour_row( $index, $row['image'], $row['label'] ); ?>
+					<?php foreach ( $rooms as $index => $room ) : ?>
+						<?php larkline_home_room_row( $index, $room ); ?>
 					<?php endforeach; ?>
 				</div>
 
-				<p class="larkline-empty"<?php echo $rows ? ' hidden' : ''; ?>><?php esc_html_e( 'No stops yet. Add one to show the virtual tour link on this listing.', 'larkline' ); ?></p>
+				<p class="larkline-empty"<?php echo $rooms ? ' hidden' : ''; ?>><?php esc_html_e( 'No rooms yet. Add one to show the virtual tour link on this listing.', 'larkline' ); ?></p>
 
 				<p class="larkline-row-actions">
-					<button type="button" class="button" data-repeater-add><?php esc_html_e( 'Add stop', 'larkline' ); ?></button>
+					<button type="button" class="button" data-repeater-add><?php esc_html_e( 'Add room', 'larkline' ); ?></button>
 					<button type="button" class="larkline-undo" data-repeater-undo hidden><?php esc_html_e( 'Undo delete', 'larkline' ); ?></button>
 				</p>
 
-				<template data-repeater-template><?php larkline_home_tour_row( -1 ); ?></template>
+				<template data-repeater-template><?php larkline_home_room_row( -1 ); ?></template>
 			</div>
 		</section>
 	</div>
@@ -347,11 +409,11 @@ add_action(
 			update_post_meta( $post_id, $name, $value );
 		}
 
-		// The marker proves the tour box was on the screen, so an empty list
-		// means the editor deleted every stop, not that the box was missing.
-		if ( isset( $_POST['_larkline_tour_present'] ) ) {
-			$tour = isset( $_POST['_larkline_tour'] ) ? wp_unslash( $_POST['_larkline_tour'] ) : array();
-			update_post_meta( $post_id, '_larkline_tour', larkline_home_sanitize_tour( $tour ) );
+		// The marker proves the rooms box was on the screen, so an empty list
+		// means the editor deleted every room, not that the box was missing.
+		if ( isset( $_POST['_larkline_rooms_present'] ) ) {
+			$rooms = isset( $_POST['_larkline_rooms'] ) ? wp_unslash( $_POST['_larkline_rooms'] ) : array();
+			update_post_meta( $post_id, '_larkline_rooms', larkline_home_sanitize_rooms( $rooms ) );
 		}
 	}
 );

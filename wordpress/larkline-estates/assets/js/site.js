@@ -193,27 +193,18 @@
 	})();
 
 	/* ---------- Virtual tour ----------
-	   A link under the floor plan opens a panorama you look around by dragging.
-	   The dialog is native: the browser owns focus, Esc and the back gesture. */
+	   A link under the floor plan opens the rooms, one photo at a time. The
+	   dialog is native: the browser owns focus, Esc and the back gesture. */
 	(function () {
 		var dialog = document.getElementById("tour-dialog");
 		if (!dialog) return;
-		var stage = dialog.querySelector("[data-tour-stage]");
-		var pano = dialog.querySelector("[data-tour-pano]");
+		var photo = dialog.querySelector("[data-tour-photo]");
 		var nativeCommand = "commandForElement" in HTMLButtonElement.prototype;
 		var open = document.querySelector("[data-tour-open]");
 		var close = dialog.querySelector("[data-tour-close]");
 
-		/* The panorama is wider than the frame, so every stop starts straight ahead. */
-		function centre() {
-			if (stage) stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
-		}
-
-		if (open) open.addEventListener("click", function () {
-			/* Browsers without invoker commands need the dialog opened by hand. */
-			if (!nativeCommand) dialog.showModal();
-			window.requestAnimationFrame(centre);
-		});
+		/* Browsers without invoker commands need the dialog driven by hand. */
+		if (open && !nativeCommand) open.addEventListener("click", function () { dialog.showModal(); });
 		if (close && !nativeCommand) close.addEventListener("click", function () { dialog.close(); });
 
 		/* Safari has no closedby yet, so clicking outside the panel is added here. */
@@ -227,41 +218,92 @@
 			dialog.addEventListener("pointerup", function (e) { if (pressedOutside && outside(e)) dialog.close(); });
 		}
 
-		if (pano) pano.addEventListener("load", centre);
-
 		dialog.querySelectorAll("[data-tour-stop]").forEach(function (btn) {
 			btn.addEventListener("click", function () {
 				var src = btn.getAttribute("data-src");
-				if (!src || !pano) return;
+				if (!src || !photo) return;
 				dialog.querySelectorAll("[data-tour-stop]").forEach(function (b) { b.removeAttribute("data-active"); });
 				btn.setAttribute("data-active", "true");
 				/* srcset would keep the old candidates, so clear it before the swap. */
-				pano.removeAttribute("srcset");
-				pano.removeAttribute("sizes");
-				pano.src = src;
-				pano.alt = btn.getAttribute("data-alt") || "";
+				photo.removeAttribute("srcset");
+				photo.removeAttribute("sizes");
+				photo.src = src;
+				photo.alt = btn.getAttribute("data-alt") || "";
+			});
+		});
+	})();
+
+	/* ---------- Floor plan: point at a room to see it furnished ----------
+	   Hover, focus or tap a room on the plan. Tapping the same room again lets
+	   it go, so a touch visitor can get back to the resting state. */
+	(function () {
+		var plan = document.querySelector("[data-plan]");
+		if (!plan) return;
+		var img = plan.querySelector("[data-plan-img]");
+		var media = plan.querySelector(".plan-preview-media");
+		var titleEl = plan.querySelector("[data-plan-title]");
+		var textEl = plan.querySelector("[data-plan-text]");
+		if (!img || !titleEl || !textEl) return;
+
+		var spots = Array.prototype.slice.call(plan.querySelectorAll(".plan-spot"));
+		if (!spots.length) return;
+
+		var rest = { src: img.getAttribute("src"), srcset: img.getAttribute("srcset"), alt: img.getAttribute("alt"), title: titleEl.textContent, text: textEl.textContent };
+		var current = null;
+		var pinned = null;
+		var timer = null;
+
+		/* Preload, so the swap is instant the first time a room is pointed at. */
+		spots.forEach(function (s) { var pre = new Image(); pre.src = s.getAttribute("data-src"); });
+
+		function paint(key) {
+			if (key === current) return;
+			current = key;
+			var spot = key === null ? null : spots[key];
+			var src, srcset, alt, title, text;
+
+			if (spot) {
+				src = spot.getAttribute("data-src");
+				srcset = null;
+				title = spot.getAttribute("data-label");
+				text = spot.getAttribute("data-note");
+				alt = title;
+			} else {
+				src = rest.src; srcset = rest.srcset; alt = rest.alt; title = rest.title; text = rest.text;
+			}
+
+			if (media) {
+				media.setAttribute("data-swapping", "true");
+				window.clearTimeout(timer);
+				timer = window.setTimeout(function () { media.removeAttribute("data-swapping"); }, 30);
+			}
+
+			img.removeAttribute("srcset");
+			img.removeAttribute("sizes");
+			if (srcset) img.setAttribute("srcset", srcset);
+			img.src = src;
+			img.alt = alt || "";
+			titleEl.textContent = title || "";
+			textEl.textContent = text || "";
+
+			spots.forEach(function (s, i) {
+				if (i === key) s.setAttribute("data-active", "true");
+				else s.removeAttribute("data-active");
+			});
+		}
+
+		spots.forEach(function (spot, i) {
+			spot.addEventListener("mouseenter", function () { paint(i); });
+			spot.addEventListener("focus", function () { paint(i); });
+			spot.addEventListener("click", function () {
+				pinned = (pinned === i) ? null : i;
+				paint(pinned === null ? null : i);
 			});
 		});
 
-		/* Drag to pan, so looking around never depends on a trackpad or scrollbar. */
-		if (stage) {
-			var dragging = false, startX = 0, startLeft = 0;
-			stage.addEventListener("pointerdown", function (e) {
-				if (e.pointerType === "mouse" && e.button !== 0) return;
-				dragging = true;
-				startX = e.clientX;
-				startLeft = stage.scrollLeft;
-				stage.setAttribute("data-dragging", "true");
-				stage.setPointerCapture(e.pointerId);
-			});
-			stage.addEventListener("pointermove", function (e) {
-				if (!dragging) return;
-				stage.scrollLeft = startLeft - (e.clientX - startX);
-			});
-			var end = function () { dragging = false; stage.removeAttribute("data-dragging"); };
-			stage.addEventListener("pointerup", end);
-			stage.addEventListener("pointercancel", end);
-			stage.addEventListener("dragstart", function (e) { e.preventDefault(); });
-		}
+		plan.addEventListener("mouseleave", function () { paint(pinned); });
+		plan.addEventListener("focusout", function (e) {
+			if (!plan.contains(e.relatedTarget)) paint(pinned);
+		});
 	})();
 })();

@@ -133,6 +133,7 @@
   --panel-width: 23rem;
   --stack-height: 100vh;
   --plan-min-width: 34rem;
+  --plan-preview-width: 17rem;
   --stack-scale-depth: 0.06;
   --stack-dim-max: 0.55;
   --stack-lift: var(--pcl-size-48);
@@ -934,6 +935,41 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
 .plan-dim { fill: var(--pcl-primary-dark-2); font-variant-numeric: tabular-nums; }
 .plan-label-muted { fill: var(--pcl-primary-dark-3); }
 
+/* ---------- Floor plan: point at a room ---------- */
+.plan-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.plan-stage { position: relative; }
+.plan-image { display: block; width: 100%; height: auto; }
+
+.plan-spots { position: absolute; inset: 0; }
+.plan-spot {
+  position: absolute;
+  padding: var(--pcl-size-0);
+  background-color: transparent;
+  border: var(--border-width-thick) solid transparent;
+  border-radius: var(--pcl-radius-s);
+  cursor: pointer;
+  transition: background-color var(--speed-fast) var(--ease), border-color var(--speed-fast) var(--ease);
+}
+.plan-spot:hover, .plan-spot[data-active="true"] {
+  background-color: var(--pcl-primary-transparent-1);
+  border-color: var(--pcl-primary-brand-1);
+}
+.plan-spot:focus-visible { outline: var(--border-width-thick) solid var(--pcl-primary-brand-1); outline-offset: var(--pcl-size-4); }
+
+.plan-preview { display: grid; grid-template-columns: var(--plan-preview-width) minmax(0, 1fr); align-items: center; }
+.plan-preview-copy { align-self: center; }
+.plan-preview-media {
+  overflow: hidden;
+  border: var(--border-width) solid var(--pcl-primary-light-3);
+  background-color: var(--pcl-primary-light-1);
+}
+.plan-preview-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity var(--speed-fast) var(--ease); }
+.plan-preview-media[data-swapping="true"] img { opacity: 0; }
+
+@media (max-width: 54rem) {
+  .plan-preview { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---------- Virtual tour (property page) ---------- */
 .tour-open {
   display: inline-flex;
@@ -983,25 +1019,20 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
 .tour-close:hover { color: var(--pcl-primary-dark-1); background-color: var(--pcl-primary-light-2); }
 
 .tour-stage {
+  display: grid;
+  place-items: center;
   aspect-ratio: 16 / 9;
   min-height: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
+  overflow: hidden;
   border-radius: var(--pcl-radius-m);
   background-color: var(--pcl-primary-light-2);
-  scrollbar-width: thin;
-  touch-action: pan-x;
-  cursor: grab;
 }
-.tour-stage[data-dragging="true"] { cursor: grabbing; }
-.tour-stage:focus-visible { outline: var(--border-width-thick) solid var(--pcl-primary-brand-1); outline-offset: var(--pcl-size-4); }
-.tour-pano {
+/* The whole photo is shown, whatever shape it is: fit it, never crop it. */
+.tour-photo {
   display: block;
-  width: auto;
-  max-width: none;
+  width: 100%;
   height: 100%;
-  user-select: none;
+  object-fit: contain;
 }
 
 .tour-stops { list-style: none; margin: var(--pcl-size-0); padding: var(--pcl-size-0); }

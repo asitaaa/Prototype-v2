@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2.5">
+  <link rel="stylesheet" href="styles.css?v=2.6">
 </head>
 <body class="has-contact-bar">
 
@@ -401,15 +401,15 @@
   <div class="tour-head flex-row flex-align-center flex-justify-between gap-16">
     <div class="flex-column gap-4">
       <h1 id="tour-title" class="title-6 heading-on-light">Virtual tour</h1>
-      <p class="body-s detail-on-light">Orange Avenue Ranch &#183; drag sideways to look around</p>
+      <p class="body-s detail-on-light">Orange Avenue Ranch &#183; pick a room to see it</p>
     </div>
     <button class="tour-close" type="button" command="close" commandfor="tour-dialog" data-tour-close aria-label="Close the virtual tour">
       <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
     </button>
   </div>
 
-  <div class="tour-stage" data-tour-stage role="region" tabindex="0" autofocus aria-label="Panorama. Drag sideways, or use the arrow keys, to look around.">
-    <img class="tour-pano" data-tour-pano src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&amp;fit=crop&amp;w=2400&amp;h=800&amp;q=70" alt="Panorama of the open living room, looking toward the dining area and the patio doors." decoding="async">
+  <div class="tour-stage" data-tour-stage autofocus tabindex="-1" aria-label="Room photo">
+    <img class="tour-photo" data-tour-photo src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&amp;fit=crop&amp;w=1600&amp;h=900&amp;q=70" alt="The open living room, looking toward the dining area and the patio doors." decoding="async">
   </div>
 
   <div class="tour-foot flex-column gap-12">
@@ -419,7 +419,7 @@
           <li><button class="tour-stop" type="button" data-tour-stop="primary-bedroom">Primary bedroom</button></li>
           <li><button class="tour-stop" type="button" data-tour-stop="patio">Patio</button></li>
     </ul>
-    <p class="body-s detail-on-light">Placeholder panoramas for the prototype. The seller's own 360&#176; tour goes here.</p>
+    <p class="body-s detail-on-light">Placeholder room photos for the prototype. The seller's own photos go here.</p>
   </div>
 </dialog>
 
@@ -556,26 +556,19 @@ document.querySelectorAll('.nav-panel a').forEach(function (a) {
     if (!plan.contains(e.relatedTarget)) paint(pinned);
   });
 })();
-/* Virtual tour: pick a stop, drag the panorama sideways, light dismiss. */
+/* Virtual tour: pick a room, light dismiss. */
 (function () {
   var dialog = document.getElementById('tour-dialog');
   if (!dialog) return;
-  var stage = dialog.querySelector('[data-tour-stage]');
-  var pano = dialog.querySelector('[data-tour-pano]');
+  var photo = dialog.querySelector('[data-tour-photo]');
 
   var native = 'commandForElement' in HTMLButtonElement.prototype;
   var open = document.querySelector('[data-tour-open]');
   var close = dialog.querySelector('[data-tour-close]');
 
-  /* The panorama is wider than the frame, so every stop starts looking straight ahead. */
-  function centre() {
-    if (stage) stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
-  }
-
   if (open) open.addEventListener('click', function () {
     /* Browsers without invoker commands need the dialog opened by hand. */
     if (!native) dialog.showModal();
-    requestAnimationFrame(centre);
   });
   if (close && !native) close.addEventListener('click', function () { dialog.close(); });
 
@@ -592,56 +585,34 @@ document.querySelectorAll('.nav-panel a').forEach(function (a) {
 
   var stops = {
     "living": {
-      "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2400&h=800&q=70",
-      "alt": "Panorama of the open living room, looking toward the dining area and the patio doors."
+      "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&h=900&q=70",
+      "alt": "The open living room, looking toward the dining area and the patio doors."
     },
     "kitchen": {
-      "src": "https://images.unsplash.com/photo-1556912173-3bb406ef7e77?auto=format&fit=crop&w=2400&h=800&q=70",
-      "alt": "Panorama of the kitchen, counters and island facing the dining end of the room."
+      "src": "https://images.unsplash.com/photo-1556912173-3bb406ef7e77?auto=format&fit=crop&w=1600&h=900&q=70",
+      "alt": "The kitchen, counters and island facing the dining end of the room."
     },
     "primary-bedroom": {
-      "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=2400&h=800&q=70",
-      "alt": "Panorama of the primary bedroom, windows on the street side and the door to its own bath."
+      "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&h=900&q=70",
+      "alt": "The primary bedroom, windows on the street side and the door to its own bath."
     },
     "patio": {
-      "src": "https://images.unsplash.com/photo-1600573472550-8090b5e0745e?auto=format&fit=crop&w=2400&h=800&q=70",
-      "alt": "Panorama of the back patio, looking across the yard to the house."
+      "src": "https://images.unsplash.com/photo-1600573472550-8090b5e0745e?auto=format&fit=crop&w=1600&h=900&q=70",
+      "alt": "The back patio, looking across the yard to the house."
     }
   };
-
-  if (pano) pano.addEventListener('load', centre);
 
   dialog.querySelectorAll('[data-tour-stop]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var stop = stops[btn.getAttribute('data-tour-stop')];
-      if (!stop || !pano) return;
+      if (!stop || !photo) return;
       dialog.querySelectorAll('[data-tour-stop]').forEach(function (b) { b.removeAttribute('data-active'); });
       btn.setAttribute('data-active', 'true');
-      pano.src = stop.src;
-      pano.alt = stop.alt;
+      photo.src = stop.src;
+      photo.alt = stop.alt;
     });
   });
 
-  /* Drag to pan, so looking around does not depend on a trackpad or a scrollbar. */
-  if (stage) {
-    var dragging = false, startX = 0, startLeft = 0;
-    stage.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      dragging = true;
-      startX = e.clientX;
-      startLeft = stage.scrollLeft;
-      stage.setAttribute('data-dragging', 'true');
-      stage.setPointerCapture(e.pointerId);
-    });
-    stage.addEventListener('pointermove', function (e) {
-      if (!dragging) return;
-      stage.scrollLeft = startLeft - (e.clientX - startX);
-    });
-    var end = function () { dragging = false; stage.removeAttribute('data-dragging'); };
-    stage.addEventListener('pointerup', end);
-    stage.addEventListener('pointercancel', end);
-    stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
-  }
 })();
 </script>
 </body>
