@@ -32,6 +32,7 @@ while ( have_posts() ) :
 	$features  = array_filter( array_map( 'trim', explode( "\n", (string) larkline_meta( $home_id, 'features' ) ) ) );
 	$around    = array_filter( array_map( 'trim', explode( "\n", (string) larkline_meta( $home_id, 'around' ) ) ) );
 	$note      = larkline_meta( $home_id, 'agent_note' );
+	$tour      = function_exists( 'larkline_home_tour' ) ? larkline_home_tour( $home_id ) : array();
 	$plan_id   = (int) larkline_meta( $home_id, 'floor_plan', 0 );
 	$plan_note = larkline_meta( $home_id, 'floor_plan_note' );
 	$gallery   = array_filter( array_map( 'absint', explode( ',', (string) larkline_meta( $home_id, 'gallery' ) ) ) );
@@ -279,6 +280,23 @@ while ( have_posts() ) :
 								}
 								?>
 							</figure>
+
+							<?php if ( $tour ) : ?>
+								<p class="pcl-body-s pcl-body-on-light">
+									<button class="pcl-text-link pcl-link-on-light tour-open" type="button" command="show-modal" commandfor="tour-dialog" data-tour-open>
+										<?php larkline_icon( 'tour' ); ?>
+										<?php
+										larkline_text(
+											'property.labels.virtual_tour_link',
+											array(
+												'label'   => __( 'Property: virtual tour link', 'larkline-estates' ),
+												'default' => __( 'Walk through the house in a virtual tour', 'larkline-estates' ),
+											)
+										);
+										?>
+									</button>
+								</p>
+							<?php endif; ?>
 						</div>
 					<?php endif; ?>
 				</div>
@@ -461,6 +479,81 @@ while ( have_posts() ) :
 			</div>
 		</section>
 	</main>
+
+	<?php if ( $tour ) : ?>
+		<?php $first = $tour[0]; ?>
+		<dialog class="tour-dialog" id="tour-dialog" closedby="any" aria-labelledby="tour-title">
+			<div class="tour-head pcl-flex-row pcl-flex-align-center pcl-flex-justify-between pcl-gap-16">
+				<div class="pcl-flex-column pcl-gap-4">
+					<h1 id="tour-title" class="pcl-title-6 pcl-heading-on-light">
+						<?php
+						larkline_text(
+							'property.labels.virtual_tour_heading',
+							array(
+								'label'   => __( 'Property: virtual tour heading', 'larkline-estates' ),
+								'default' => __( 'Virtual tour', 'larkline-estates' ),
+							)
+						);
+						?>
+					</h1>
+					<p class="pcl-body-s pcl-detail-on-light">
+						<?php
+						echo esc_html( get_the_title() ) . ' &#183; ';
+						larkline_text(
+							'property.labels.virtual_tour_hint',
+							array(
+								'label'   => __( 'Property: virtual tour hint', 'larkline-estates' ),
+								'default' => __( 'drag sideways to look around', 'larkline-estates' ),
+							)
+						);
+						?>
+					</p>
+				</div>
+				<button class="tour-close" type="button" command="close" commandfor="tour-dialog" data-tour-close aria-label="<?php echo esc_attr( larkline_get_text( 'property.labels.virtual_tour_close', __( 'Close the virtual tour', 'larkline-estates' ) ) ); ?>">
+					<?php larkline_icon( 'close' ); ?>
+				</button>
+			</div>
+
+			<div class="tour-stage" data-tour-stage role="region" tabindex="0" autofocus aria-label="<?php echo esc_attr( larkline_get_text( 'property.labels.virtual_tour_stage', __( 'Panorama. Drag sideways, or use the arrow keys, to look around.', 'larkline-estates' ) ) ); ?>">
+				<?php
+				larkline_region_open( 'wordpress', $edit, 'name:_larkline_tour', __( 'Virtual tour', 'larkline-estates' ) );
+				echo wp_get_attachment_image(
+					$first['image'],
+					'full',
+					false,
+					array( 'class' => 'tour-pano', 'data-tour-pano' => '1', 'decoding' => 'async' )
+				);
+				larkline_region_close();
+				?>
+			</div>
+
+			<div class="tour-foot pcl-flex-column pcl-gap-12">
+				<?php if ( count( $tour ) > 1 ) : ?>
+					<ul class="tour-stops pcl-flex-row pcl-flex-wrap pcl-gap-8">
+						<?php foreach ( $tour as $index => $stop ) : ?>
+							<li>
+								<button class="tour-stop" type="button" data-tour-stop="<?php echo esc_attr( $index ); ?>" data-src="<?php echo esc_url( (string) wp_get_attachment_image_url( $stop['image'], 'full' ) ); ?>" data-alt="<?php echo esc_attr( (string) get_post_meta( $stop['image'], '_wp_attachment_image_alt', true ) ); ?>"<?php echo 0 === $index ? ' data-active="true"' : ''; ?>>
+									<?php echo esc_html( '' !== $stop['label'] ? $stop['label'] : sprintf( /* translators: %d: stop number */ __( 'Stop %d', 'larkline-estates' ), $index + 1 ) ); ?>
+								</button>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+
+				<p class="pcl-body-s pcl-detail-on-light">
+					<?php
+					larkline_text(
+						'property.labels.virtual_tour_note',
+						array(
+							'label'   => __( 'Property: virtual tour note', 'larkline-estates' ),
+							'default' => __( 'Panoramas supplied by the seller.', 'larkline-estates' ),
+						)
+					);
+					?>
+				</p>
+			</div>
+		</dialog>
+	<?php endif; ?>
 
 	<?php if ( $agent && ( $whatsapp || $phone ) ) : ?>
 		<div class="contact-bar pcl-boxed-full pcl-pad-tb-12 pcl-gap-12" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: agent name */ __( 'Contact %s', 'larkline-estates' ), get_the_title( $agent ) ) ); ?>">

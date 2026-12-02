@@ -191,4 +191,77 @@
 		}, { threshold: 0.4 });
 		items.forEach(function (it) { primer.observe(it.el); starter.observe(it.el); });
 	})();
+
+	/* ---------- Virtual tour ----------
+	   A link under the floor plan opens a panorama you look around by dragging.
+	   The dialog is native: the browser owns focus, Esc and the back gesture. */
+	(function () {
+		var dialog = document.getElementById("tour-dialog");
+		if (!dialog) return;
+		var stage = dialog.querySelector("[data-tour-stage]");
+		var pano = dialog.querySelector("[data-tour-pano]");
+		var nativeCommand = "commandForElement" in HTMLButtonElement.prototype;
+		var open = document.querySelector("[data-tour-open]");
+		var close = dialog.querySelector("[data-tour-close]");
+
+		/* The panorama is wider than the frame, so every stop starts straight ahead. */
+		function centre() {
+			if (stage) stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
+		}
+
+		if (open) open.addEventListener("click", function () {
+			/* Browsers without invoker commands need the dialog opened by hand. */
+			if (!nativeCommand) dialog.showModal();
+			window.requestAnimationFrame(centre);
+		});
+		if (close && !nativeCommand) close.addEventListener("click", function () { dialog.close(); });
+
+		/* Safari has no closedby yet, so clicking outside the panel is added here. */
+		if (!("closedBy" in HTMLDialogElement.prototype)) {
+			var pressedOutside = false;
+			var outside = function (e) {
+				var r = dialog.getBoundingClientRect();
+				return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+			};
+			dialog.addEventListener("pointerdown", function (e) { pressedOutside = outside(e); });
+			dialog.addEventListener("pointerup", function (e) { if (pressedOutside && outside(e)) dialog.close(); });
+		}
+
+		if (pano) pano.addEventListener("load", centre);
+
+		dialog.querySelectorAll("[data-tour-stop]").forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				var src = btn.getAttribute("data-src");
+				if (!src || !pano) return;
+				dialog.querySelectorAll("[data-tour-stop]").forEach(function (b) { b.removeAttribute("data-active"); });
+				btn.setAttribute("data-active", "true");
+				/* srcset would keep the old candidates, so clear it before the swap. */
+				pano.removeAttribute("srcset");
+				pano.removeAttribute("sizes");
+				pano.src = src;
+				pano.alt = btn.getAttribute("data-alt") || "";
+			});
+		});
+
+		/* Drag to pan, so looking around never depends on a trackpad or scrollbar. */
+		if (stage) {
+			var dragging = false, startX = 0, startLeft = 0;
+			stage.addEventListener("pointerdown", function (e) {
+				if (e.pointerType === "mouse" && e.button !== 0) return;
+				dragging = true;
+				startX = e.clientX;
+				startLeft = stage.scrollLeft;
+				stage.setAttribute("data-dragging", "true");
+				stage.setPointerCapture(e.pointerId);
+			});
+			stage.addEventListener("pointermove", function (e) {
+				if (!dragging) return;
+				stage.scrollLeft = startLeft - (e.clientX - startX);
+			});
+			var end = function () { dragging = false; stage.removeAttribute("data-dragging"); };
+			stage.addEventListener("pointerup", end);
+			stage.addEventListener("pointercancel", end);
+			stage.addEventListener("dragstart", function (e) { e.preventDefault(); });
+		}
+	})();
 })();

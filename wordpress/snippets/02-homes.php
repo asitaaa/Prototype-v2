@@ -39,6 +39,21 @@ add_action(
 			)
 		);
 
+		register_post_meta(
+			'larkline_home',
+			'_larkline_tour',
+			array(
+				'type'              => 'array',
+				'single'            => true,
+				'default'           => array(),
+				'show_in_rest'      => false,
+				'sanitize_callback' => 'larkline_home_sanitize_tour',
+				'auth_callback'     => function () {
+					return current_user_can( 'edit_posts' );
+				},
+			)
+		);
+
 		foreach ( larkline_home_field_list() as $key => $field ) {
 			register_post_meta(
 				'larkline_home',
@@ -81,6 +96,51 @@ function larkline_home_field_list() {
 		'floor_plan'      => array( 'label' => 'Floor plan: attachment ID', 'input' => 'text' ),
 		'floor_plan_note' => array( 'label' => 'Floor plan note', 'input' => 'text' ),
 	);
+}
+
+/**
+ * Clean a set of virtual tour stops: an ordered list of panoramas, each with
+ * the attachment it shows and the label on its button. A row without an image
+ * is dropped, so an empty row never reaches the front end.
+ *
+ * @param mixed $rows Raw rows.
+ * @return array
+ */
+function larkline_home_sanitize_tour( $rows ) {
+	if ( ! is_array( $rows ) ) {
+		return array();
+	}
+
+	$clean = array();
+
+	foreach ( $rows as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+
+		$image = isset( $row['image'] ) ? absint( $row['image'] ) : 0;
+
+		if ( ! $image ) {
+			continue;
+		}
+
+		$clean[] = array(
+			'image' => $image,
+			'label' => isset( $row['label'] ) ? sanitize_text_field( $row['label'] ) : '',
+		);
+	}
+
+	return array_values( $clean );
+}
+
+/**
+ * The virtual tour stops of a listing, in order, ready to render.
+ *
+ * @param int $post_id Home post ID.
+ * @return array
+ */
+function larkline_home_tour( $post_id ) {
+	return larkline_home_sanitize_tour( get_post_meta( $post_id, '_larkline_tour', true ) );
 }
 
 add_action(
@@ -165,6 +225,97 @@ function larkline_home_meta_box( $post ) {
 	}
 
 	echo '</tbody></table>';
+
+	larkline_home_tour_field( $post );
+}
+
+/**
+ * One row of the virtual tour repeater.
+ *
+ * @param int    $index Row position, or -1 for the blank template row.
+ * @param int    $image Attachment ID.
+ * @param string $label Button label.
+ */
+function larkline_home_tour_row( $index, $image = 0, $label = '' ) {
+	$name  = '_larkline_tour[' . ( $index < 0 ? '__i__' : (int) $index ) . ']';
+	$thumb = $image ? wp_get_attachment_image( $image, 'thumbnail' ) : '';
+
+	?>
+	<div class="larkline-repeater__row">
+		<span class="larkline-handle" aria-hidden="true">
+			<svg viewBox="0 0 16 16"><circle cx="5" cy="3" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="13" r="1.4"/><circle cx="11" cy="13" r="1.4"/></svg>
+		</span>
+
+		<span class="larkline-media">
+			<span class="larkline-thumb" data-empty="<?php esc_attr_e( 'No image', 'larkline' ); ?>"><?php
+				echo $thumb ? wp_kses_post( $thumb ) : esc_html__( 'No image', 'larkline' );
+			?></span>
+			<button type="button" class="larkline-icon-btn" data-media-choose data-title="<?php esc_attr_e( 'Choose a panorama', 'larkline' ); ?>" data-button="<?php esc_attr_e( 'Use image', 'larkline' ); ?>" aria-label="<?php esc_attr_e( 'Choose image', 'larkline' ); ?>">
+				<svg viewBox="0 0 20 20"><path d="M3 4h14v12H3V4zm1.5 1.5v7l3-3 2.5 2.5L13 9l1.5 1.5v-5h-10zM7 7.75a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+			</button>
+			<button type="button" class="larkline-icon-btn" data-media-remove aria-label="<?php esc_attr_e( 'Remove image', 'larkline' ); ?>">
+				<svg viewBox="0 0 20 20"><path d="M5.3 4.2l10.5 10.5-1.1 1.1L4.2 5.3z"/><path d="M15.8 5.3L5.3 15.8l-1.1-1.1L14.7 4.2z"/></svg>
+			</button>
+		</span>
+
+		<span class="larkline-field">
+			<label class="larkline-field__label" for="<?php echo esc_attr( 'larkline-tour-label-' . ( $index < 0 ? 'x' : (int) $index ) ); ?>"><?php esc_html_e( 'Label on the button', 'larkline' ); ?></label>
+			<input type="text" id="<?php echo esc_attr( 'larkline-tour-label-' . ( $index < 0 ? 'x' : (int) $index ) ); ?>" data-field="label" name="<?php echo esc_attr( $name . '[label]' ); ?>" value="<?php echo esc_attr( $label ); ?>" placeholder="<?php esc_attr_e( 'Living room', 'larkline' ); ?>">
+			<input type="hidden" data-field="image" name="<?php echo esc_attr( $name . '[image]' ); ?>" value="<?php echo esc_attr( $image ? (int) $image : '' ); ?>">
+		</span>
+
+		<span class="larkline-row-actions">
+			<button type="button" class="larkline-icon-btn" data-move="up" aria-label="<?php esc_attr_e( 'Move up', 'larkline' ); ?>">
+				<svg viewBox="0 0 20 20"><path d="M10 5l5 6h-10z"/></svg>
+			</button>
+			<button type="button" class="larkline-icon-btn" data-move="down" aria-label="<?php esc_attr_e( 'Move down', 'larkline' ); ?>">
+				<svg viewBox="0 0 20 20"><path d="M10 15l-5-6h10z"/></svg>
+			</button>
+			<button type="button" class="larkline-icon-btn" data-repeater-duplicate aria-label="<?php esc_attr_e( 'Duplicate stop', 'larkline' ); ?>">
+				<svg viewBox="0 0 20 20"><path d="M7 3h9v9h-2V5H7V3z"/><path d="M4 6h9v9H4V6zm1.5 1.5v6h6v-6h-6z"/></svg>
+			</button>
+			<button type="button" class="larkline-icon-btn" data-repeater-remove aria-label="<?php esc_attr_e( 'Delete stop', 'larkline' ); ?>">
+				<svg viewBox="0 0 20 20"><path d="M8 2h4v1.5h4V5H4V3.5h4V2zM5.5 6.5h9l-.7 10.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5.5 6.5z"/></svg>
+			</button>
+		</span>
+	</div>
+	<?php
+}
+
+/**
+ * The virtual tour: the panoramas behind the link under the floor plan.
+ *
+ * @param WP_Post $post Current listing.
+ */
+function larkline_home_tour_field( $post ) {
+	$rows = larkline_home_tour( $post->ID );
+	?>
+	<div class="larkline-fields">
+		<section class="larkline-section">
+			<h2 class="larkline-section__title"><?php esc_html_e( 'Virtual tour', 'larkline' ); ?></h2>
+
+			<div class="larkline-repeater" data-name="_larkline_tour" data-max="12">
+				<input type="hidden" name="_larkline_tour_present" value="1">
+				<p class="larkline-field__help"><?php esc_html_e( 'Panoramas a visitor looks around by dragging sideways, behind the link under the floor plan. Use wide images, about three times as wide as they are tall. With no stops the link does not appear.', 'larkline' ); ?></p>
+
+				<div class="larkline-repeater__list">
+					<?php foreach ( $rows as $index => $row ) : ?>
+						<?php larkline_home_tour_row( $index, $row['image'], $row['label'] ); ?>
+					<?php endforeach; ?>
+				</div>
+
+				<p class="larkline-empty"<?php echo $rows ? ' hidden' : ''; ?>><?php esc_html_e( 'No stops yet. Add one to show the virtual tour link on this listing.', 'larkline' ); ?></p>
+
+				<p class="larkline-row-actions">
+					<button type="button" class="button" data-repeater-add><?php esc_html_e( 'Add stop', 'larkline' ); ?></button>
+					<button type="button" class="larkline-undo" data-repeater-undo hidden><?php esc_html_e( 'Undo delete', 'larkline' ); ?></button>
+				</p>
+
+				<template data-repeater-template><?php larkline_home_tour_row( -1 ); ?></template>
+			</div>
+		</section>
+	</div>
+	<?php
 }
 
 add_action(
@@ -194,6 +345,13 @@ add_action(
 				: sanitize_text_field( wp_unslash( $_POST[ $name ] ) );
 
 			update_post_meta( $post_id, $name, $value );
+		}
+
+		// The marker proves the tour box was on the screen, so an empty list
+		// means the editor deleted every stop, not that the box was missing.
+		if ( isset( $_POST['_larkline_tour_present'] ) ) {
+			$tour = isset( $_POST['_larkline_tour'] ) ? wp_unslash( $_POST['_larkline_tour'] ) : array();
+			update_post_meta( $post_id, '_larkline_tour', larkline_home_sanitize_tour( $tour ) );
 		}
 	}
 );

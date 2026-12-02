@@ -934,6 +934,98 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
 .plan-dim { fill: var(--pcl-primary-dark-2); font-variant-numeric: tabular-nums; }
 .plan-label-muted { fill: var(--pcl-primary-dark-3); }
 
+/* ---------- Virtual tour (property page) ---------- */
+.tour-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pcl-size-8);
+  padding: var(--pcl-size-0);
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.tour-dialog {
+  width: min(64rem, calc(100vw - var(--pcl-size-32)));
+  max-width: none;
+  max-height: calc(100dvh - var(--pcl-size-32));
+  padding: var(--pcl-size-24);
+  border: 0;
+  border-radius: var(--pcl-radius-l);
+  background-color: var(--pcl-primary-light-1);
+  box-shadow: 0 var(--pcl-size-20) var(--pcl-size-48) var(--shadow-tint-l);
+  /* Keeps a scroll gesture inside the tour from scrolling the page behind it. */
+  overscroll-behavior: contain;
+}
+/* Scoped to [open] so the rule cannot override the dialog's closed state. */
+.tour-dialog[open] { display: flex; flex-direction: column; gap: var(--pcl-size-16); }
+.tour-dialog::backdrop {
+  background-color: var(--overlay-dark-strong);
+  /* ::backdrop is not a scroll container until it has an overflow value. */
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.tour-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--pcl-size-40);
+  height: var(--pcl-size-40);
+  color: var(--pcl-primary-dark-2);
+  background: none;
+  border: var(--border-width) solid var(--pcl-primary-light-3);
+  border-radius: var(--pcl-radius-full);
+  cursor: pointer;
+  transition: background-color var(--speed-fast) var(--ease), color var(--speed-fast) var(--ease);
+}
+.tour-close:hover { color: var(--pcl-primary-dark-1); background-color: var(--pcl-primary-light-2); }
+
+.tour-stage {
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  border-radius: var(--pcl-radius-m);
+  background-color: var(--pcl-primary-light-2);
+  scrollbar-width: thin;
+  touch-action: pan-x;
+  cursor: grab;
+}
+.tour-stage[data-dragging="true"] { cursor: grabbing; }
+.tour-stage:focus-visible { outline: var(--border-width-thick) solid var(--pcl-primary-brand-1); outline-offset: var(--pcl-size-4); }
+.tour-pano {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  user-select: none;
+}
+
+.tour-stops { list-style: none; margin: var(--pcl-size-0); padding: var(--pcl-size-0); }
+.tour-foot { flex: none; }
+.tour-stop {
+  font-family: var(--pcl-body-font);
+  font-size: var(--pcl-body-size-s);
+  font-weight: var(--pcl-strong-weight);
+  line-height: 1;
+  color: var(--pcl-primary-dark-2);
+  padding: var(--pcl-size-8) var(--pcl-size-16);
+  background-color: var(--pcl-primary-light-1);
+  border: var(--border-width) solid var(--pcl-primary-light-3);
+  border-radius: var(--pcl-radius-full);
+  cursor: pointer;
+  transition: color var(--speed-fast) var(--ease), background-color var(--speed-fast) var(--ease), border-color var(--speed-fast) var(--ease);
+}
+.tour-stop:hover, .tour-stop[data-active="true"] {
+  color: var(--pcl-primary-brand-2);
+  background-color: var(--pcl-primary-transparent-1);
+  border-color: var(--pcl-primary-brand-1);
+}
+.tour-stop:focus-visible { outline: var(--border-width-thick) solid var(--pcl-primary-brand-1); outline-offset: var(--pcl-size-4); }
+
 /* ---------- Mobile contact bar (property page) ---------- */
 .contact-bar {
   display: none;
