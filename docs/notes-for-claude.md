@@ -22,7 +22,7 @@ Written a test note to see if the sync works.
 
 | # | Request | Status | Evidence | Check it |
 | --- | --- | --- | --- | --- |
-| — | Nothing open yet. | — | — | — |
+| 1 | A link below the floor plan that pops open a virtual tour | Done | `1a9377c` | Open `property.html` in the prototype, scroll to Floor plan, click "Walk through the house in a virtual tour" |
 
 Statuses are **Open**, **Doing**, **Done**, **Blocked** and **Won't**. Blocked
 always names what it is waiting on. Won't stays in the table rather than
