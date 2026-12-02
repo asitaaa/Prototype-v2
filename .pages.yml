@@ -4,6 +4,7 @@ content:
     label: Pages
     type: collection
     path: docs
+    filename: '{primary}.md'
     fields:
       - name: title
         type: string
