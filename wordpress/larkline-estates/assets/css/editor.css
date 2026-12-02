@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Larkline Estates: block editor styles
+   The editor does not read the front-end :root, so the variables this file
+   uses are declared on body here. Typography, colour and width only.
+   Fonts are the same local files the front end loads.
+   ========================================================================== */
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/dm-sans-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("../fonts/newsreader-latin.woff2") format("woff2");
+}
+
+body {
+  --pcl-primary-brand-2: #97410A;
+  --pcl-primary-light-3: #E2D7CA;
+  --pcl-primary-dark-1: #2D2A28;
+  --pcl-primary-dark-2: #4A4440;
+  --pcl-primary-dark-3: #6E655E;
+  --pcl-heading-font: "Newsreader", Georgia, serif;
+  --pcl-body-font: "DM Sans", system-ui, sans-serif;
+  --pcl-heading-weight: 500;
+  --pcl-body-weight: 400;
+  --pcl-strong-weight: 600;
+  --pcl-body-size-l: 1.125rem;
+  --pcl-body-size-m: 1rem;
+  --pcl-body-size-s: 0.875rem;
+  --pcl-title-size-2: clamp(2.5rem, 1.7007rem + 3.5526vw, 4.1875rem);
+  --pcl-title-size-3: clamp(2.0625rem, 1.5296rem + 2.3684vw, 3.1875rem);
+  --pcl-title-size-4: clamp(1.75rem, 1.4539rem + 1.3158vw, 2.375rem);
+  --pcl-title-size-5: clamp(1.4375rem, 1.2895rem + 0.6579vw, 1.75rem);
+  --pcl-title-size-6: clamp(1.1875rem, 1.1283rem + 0.2632vw, 1.3125rem);
+  --pcl-size-8: 0.5rem;
+  --pcl-size-24: 1.5rem;
+
+  font-family: var(--pcl-body-font);
+  font-size: var(--pcl-body-size-m);
+  font-weight: var(--pcl-body-weight);
+  line-height: 160%;
+  color: var(--pcl-primary-dark-2);
+}
+
+.editor-styles-wrapper .wp-block { max-width: 47.5rem; }
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--pcl-heading-font);
+  font-weight: var(--pcl-heading-weight);
+  color: var(--pcl-primary-dark-1);
+  text-wrap: balance;
+}
+h1 { font-size: var(--pcl-title-size-2); line-height: 115%; }
+h2 { font-size: var(--pcl-title-size-3); line-height: 120%; }
+h3 { font-size: var(--pcl-title-size-4); line-height: 125%; }
+h4 { font-size: var(--pcl-title-size-5); line-height: 130%; }
+h5, h6 { font-size: var(--pcl-title-size-6); line-height: 130%; }
+
+p { text-wrap: pretty; }
+a { color: var(--pcl-primary-brand-2); font-weight: var(--pcl-strong-weight); }
+ul, ol { padding-left: var(--pcl-size-24); }
+li + li { margin-top: var(--pcl-size-8); }
+blockquote {
+  padding-left: var(--pcl-size-24);
+  border-left: 2px solid var(--pcl-primary-light-3);
+  font-family: var(--pcl-heading-font);
+  font-size: var(--pcl-title-size-5);
+  line-height: 130%;
+  color: var(--pcl-primary-dark-1);
+}
+figcaption { font-size: var(--pcl-body-size-s); color: var(--pcl-primary-dark-3); }

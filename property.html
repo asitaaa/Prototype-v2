@@ -123,56 +123,141 @@
         <div class="flex-column gap-20">
           <h2 class="title-5 heading-on-light">Floor plan</h2>
           <figure class="bg-light-2 rounded-l pad-24 flex-column gap-16">
-            <div class="plan-frame">
-              <svg class="plan-svg" viewBox="0 0 780 560" role="img" aria-labelledby="plan-title plan-desc">
-              <title id="plan-title">Floor plan, Orange Avenue Ranch</title>
-              <desc id="plan-desc">Single-story plan. Bedrooms and baths on the left: primary bedroom with its own bath and closet, bedroom 2 and bedroom 3. A hall connects the entry, laundry and second bath. Open kitchen and dining at the back facing the patio, living room at the front, attached two-car garage on the right.</desc>
-              <rect class="plan-outdoor" x="310" y="40" width="220" height="100" rx="4"/>
-              <text class="plan-label-muted" x="420" y="95" text-anchor="middle">Patio</text>
-              <rect class="plan-garage" x="530" y="280" width="220" height="220"/>
-              <text class="plan-label" x="640.0" y="386.0" text-anchor="middle">Two-car garage</text>
-              <text class="plan-dim" x="640.0" y="408.0" text-anchor="middle">22′ × 22′</text>
-              <rect class="plan-room" x="30" y="150" width="160" height="140"/>
-              <text class="plan-label" x="110.0" y="216.0" text-anchor="middle">Primary bedroom</text>
-              <text class="plan-dim" x="110.0" y="236.0" text-anchor="middle">16′ × 14′</text>
-              <rect class="plan-room" x="30" y="290" width="100" height="80"/>
-              <text class="plan-label" x="80.0" y="326.0" text-anchor="middle">Primary bath</text>
-              <text class="plan-dim" x="80.0" y="346.0" text-anchor="middle">10′ × 8′</text>
-              <rect class="plan-room" x="130" y="290" width="60" height="80"/>
-              <text class="plan-label" x="160.0" y="335.0" text-anchor="middle">Closet</text>
-              <rect class="plan-room" x="30" y="370" width="160" height="130"/>
-              <text class="plan-label" x="110.0" y="431.0" text-anchor="middle">Bedroom 2</text>
-              <text class="plan-dim" x="110.0" y="451.0" text-anchor="middle">16′ × 13′</text>
-              <rect class="plan-room" x="190" y="150" width="120" height="120"/>
-              <text class="plan-label" x="250.0" y="206.0" text-anchor="middle">Bedroom 3</text>
-              <text class="plan-dim" x="250.0" y="226.0" text-anchor="middle">12′ × 12′</text>
-              <rect class="plan-room" x="230" y="270" width="80" height="80"/>
-              <text class="plan-label" x="270.0" y="306.0" text-anchor="middle">Bath 2</text>
-              <text class="plan-dim" x="270.0" y="326.0" text-anchor="middle">8′ × 8′</text>
-              <rect class="plan-room" x="230" y="350" width="80" height="60"/>
-              <text class="plan-label" x="270.0" y="385.0" text-anchor="middle">Laundry</text>
-              <rect class="plan-room" x="230" y="410" width="80" height="90"/>
-              <text class="plan-label" x="270.0" y="460.0" text-anchor="middle">Entry</text>
-              <rect class="plan-room-hall" x="190" y="270" width="40" height="230"/>
-              <rect class="plan-room" x="310" y="150" width="120" height="200"/>
-              <text class="plan-label" x="370.0" y="246.0" text-anchor="middle">Kitchen</text>
-              <text class="plan-dim" x="370.0" y="266.0" text-anchor="middle">12′ × 20′</text>
-              <rect class="plan-room" x="430" y="150" width="100" height="200"/>
-              <text class="plan-label" x="480.0" y="246.0" text-anchor="middle">Dining</text>
-              <text class="plan-dim" x="480.0" y="266.0" text-anchor="middle">10′ × 20′</text>
-              <rect class="plan-room" x="310" y="350" width="220" height="150"/>
-              <text class="plan-label" x="420.0" y="421.0" text-anchor="middle">Living room</text>
-              <text class="plan-dim" x="420.0" y="441.0" text-anchor="middle">22′ × 15′</text>
-              <rect class="plan-outline" x="30" y="150" width="500" height="350"/>
-              <rect class="plan-door" x="240" y="497" width="60" height="6"/>
-              <text class="plan-label-muted" x="270" y="524" text-anchor="middle">Front door</text>
-              <text class="plan-label-muted" x="640" y="524" text-anchor="middle">Driveway</text>
-              <text class="plan-label-muted" x="30" y="524">Street side</text>
-              </svg>
+            <div class="plan-layout gap-24" data-plan>
+              <div class="plan-frame">
+                <svg class="plan-svg" viewBox="0 0 780 560" role="img" aria-labelledby="plan-title plan-desc">
+                <title id="plan-title">Floor plan, Orange Avenue Ranch</title>
+                <desc id="plan-desc">Single-story plan. Bedrooms and baths on the left: primary bedroom with its own bath and closet, bedroom 2 and bedroom 3. A hall connects the entry, laundry and second bath. Open kitchen and dining at the back facing the patio, living room at the front, attached two-car garage on the right. Point at a room to see how it could look furnished.</desc>
+
+                <g class="plan-zone" data-room="patio">
+                  <rect class="plan-outdoor" x="310" y="40" width="220" height="100" rx="4"/>
+                  <text class="plan-label-muted" x="420" y="95" text-anchor="middle">Patio</text>
+                  <rect class="plan-hit" x="310" y="40" width="220" height="100" rx="4"/>
+                </g>
+
+                <g class="plan-zone" data-room="garage">
+                  <rect class="plan-garage" x="530" y="280" width="220" height="220"/>
+                  <text class="plan-label" x="640.0" y="386.0" text-anchor="middle">Two-car garage</text>
+                  <text class="plan-dim" x="640.0" y="408.0" text-anchor="middle">22&#8242; &#215; 22&#8242;</text>
+                  <rect class="plan-hit" x="530" y="280" width="220" height="220"/>
+                </g>
+
+                <g class="plan-zone" data-room="primary-bedroom">
+                  <rect class="plan-room" x="30" y="150" width="160" height="140"/>
+                  <text class="plan-label" x="110.0" y="216.0" text-anchor="middle">Primary bedroom</text>
+                  <text class="plan-dim" x="110.0" y="236.0" text-anchor="middle">16&#8242; &#215; 14&#8242;</text>
+                  <rect class="plan-hit" x="30" y="150" width="160" height="140"/>
+                </g>
+
+                <g class="plan-zone" data-room="primary-bath">
+                  <rect class="plan-room" x="30" y="290" width="100" height="80"/>
+                  <text class="plan-label" x="80.0" y="326.0" text-anchor="middle">Primary bath</text>
+                  <text class="plan-dim" x="80.0" y="346.0" text-anchor="middle">10&#8242; &#215; 8&#8242;</text>
+                  <rect class="plan-hit" x="30" y="290" width="100" height="80"/>
+                </g>
+
+                <g class="plan-zone" data-room="closet">
+                  <rect class="plan-room" x="130" y="290" width="60" height="80"/>
+                  <text class="plan-label" x="160.0" y="335.0" text-anchor="middle">Closet</text>
+                  <rect class="plan-hit" x="130" y="290" width="60" height="80"/>
+                </g>
+
+                <g class="plan-zone" data-room="bedroom-2">
+                  <rect class="plan-room" x="30" y="370" width="160" height="130"/>
+                  <text class="plan-label" x="110.0" y="431.0" text-anchor="middle">Bedroom 2</text>
+                  <text class="plan-dim" x="110.0" y="451.0" text-anchor="middle">16&#8242; &#215; 13&#8242;</text>
+                  <rect class="plan-hit" x="30" y="370" width="160" height="130"/>
+                </g>
+
+                <g class="plan-zone" data-room="bedroom-3">
+                  <rect class="plan-room" x="190" y="150" width="120" height="120"/>
+                  <text class="plan-label" x="250.0" y="206.0" text-anchor="middle">Bedroom 3</text>
+                  <text class="plan-dim" x="250.0" y="226.0" text-anchor="middle">12&#8242; &#215; 12&#8242;</text>
+                  <rect class="plan-hit" x="190" y="150" width="120" height="120"/>
+                </g>
+
+                <g class="plan-zone" data-room="bath-2">
+                  <rect class="plan-room" x="230" y="270" width="80" height="80"/>
+                  <text class="plan-label" x="270.0" y="306.0" text-anchor="middle">Bath 2</text>
+                  <text class="plan-dim" x="270.0" y="326.0" text-anchor="middle">8&#8242; &#215; 8&#8242;</text>
+                  <rect class="plan-hit" x="230" y="270" width="80" height="80"/>
+                </g>
+
+                <g class="plan-zone" data-room="laundry">
+                  <rect class="plan-room" x="230" y="350" width="80" height="60"/>
+                  <text class="plan-label" x="270.0" y="385.0" text-anchor="middle">Laundry</text>
+                  <rect class="plan-hit" x="230" y="350" width="80" height="60"/>
+                </g>
+
+                <g class="plan-zone" data-room="entry">
+                  <rect class="plan-room" x="230" y="410" width="80" height="90"/>
+                  <text class="plan-label" x="270.0" y="460.0" text-anchor="middle">Entry</text>
+                  <rect class="plan-hit" x="230" y="410" width="80" height="90"/>
+                </g>
+
+                <rect class="plan-room-hall" x="190" y="270" width="40" height="230"/>
+
+                <g class="plan-zone" data-room="kitchen">
+                  <rect class="plan-room" x="310" y="150" width="120" height="200"/>
+                  <text class="plan-label" x="370.0" y="246.0" text-anchor="middle">Kitchen</text>
+                  <text class="plan-dim" x="370.0" y="266.0" text-anchor="middle">12&#8242; &#215; 20&#8242;</text>
+                  <rect class="plan-hit" x="310" y="150" width="120" height="200"/>
+                </g>
+
+                <g class="plan-zone" data-room="dining">
+                  <rect class="plan-room" x="430" y="150" width="100" height="200"/>
+                  <text class="plan-label" x="480.0" y="246.0" text-anchor="middle">Dining</text>
+                  <text class="plan-dim" x="480.0" y="266.0" text-anchor="middle">10&#8242; &#215; 20&#8242;</text>
+                  <rect class="plan-hit" x="430" y="150" width="100" height="200"/>
+                </g>
+
+                <g class="plan-zone" data-room="living">
+                  <rect class="plan-room" x="310" y="350" width="220" height="150"/>
+                  <text class="plan-label" x="420.0" y="421.0" text-anchor="middle">Living room</text>
+                  <text class="plan-dim" x="420.0" y="441.0" text-anchor="middle">22&#8242; &#215; 15&#8242;</text>
+                  <rect class="plan-hit" x="310" y="350" width="220" height="150"/>
+                </g>
+
+                <rect class="plan-outline" x="30" y="150" width="500" height="350"/>
+                <rect class="plan-door" x="240" y="497" width="60" height="6"/>
+                <text class="plan-label-muted" x="270" y="524" text-anchor="middle">Front door</text>
+                <text class="plan-label-muted" x="640" y="524" text-anchor="middle">Driveway</text>
+                <text class="plan-label-muted" x="30" y="524">Street side</text>
+                </svg>
+              </div>
+
+              <div class="plan-keys">
+                <p class="plan-keys-hint body-s detail-on-light">See a room furnished</p>
+                <ul class="plan-keys-list flex-row flex-wrap gap-8">
+                  <li><button class="plan-key" type="button" data-room="primary-bedroom">Primary bedroom</button></li>
+                  <li><button class="plan-key" type="button" data-room="primary-bath">Primary bath</button></li>
+                  <li><button class="plan-key" type="button" data-room="closet">Closet</button></li>
+                  <li><button class="plan-key" type="button" data-room="bedroom-2">Bedroom 2</button></li>
+                  <li><button class="plan-key" type="button" data-room="bedroom-3">Bedroom 3</button></li>
+                  <li><button class="plan-key" type="button" data-room="bath-2">Bath 2</button></li>
+                  <li><button class="plan-key" type="button" data-room="laundry">Laundry</button></li>
+                  <li><button class="plan-key" type="button" data-room="entry">Entry</button></li>
+                  <li><button class="plan-key" type="button" data-room="kitchen">Kitchen</button></li>
+                  <li><button class="plan-key" type="button" data-room="dining">Dining</button></li>
+                  <li><button class="plan-key" type="button" data-room="living">Living room</button></li>
+                  <li><button class="plan-key" type="button" data-room="garage">Two-car garage</button></li>
+                  <li><button class="plan-key" type="button" data-room="patio">Patio</button></li>
+                </ul>
+              </div>
+
+              <div class="plan-preview gap-20">
+                <div class="media-frame ratio-4-3 rounded-m plan-preview-media">
+                  <img data-plan-img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&amp;fit=crop&amp;w=900&amp;q=75" alt="Open living and dining space, furnished" loading="lazy" decoding="async">
+                </div>
+                <div class="plan-preview-copy flex-column gap-8">
+                  <p class="title-6 heading-on-light" data-plan-title>The whole house</p>
+                  <p class="body-s detail-on-light" data-plan-text aria-live="polite">Point at a room on the plan to see how that space could look once it is furnished.</p>
+                </div>
+              </div>
             </div>
             <figcaption class="flex-row flex-wrap flex-justify-between gap-12 body-s detail-on-light">
-              <span>Single story · 1,750 sq ft living space · attached two-car garage</span>
-              <span>Illustrative plan for the prototype. The seller's plan goes here.</span>
+              <span>Single story &#183; 1,750 sq ft living space &#183; attached two-car garage</span>
+              <span>Illustrative plan and staging photos for the prototype. The seller's plan and photos go here.</span>
             </figcaption>
           </figure>
         </div>
@@ -337,6 +422,105 @@ document.querySelectorAll('.nav-panel a').forEach(function (a) {
     window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
   });
   update();
+})();
+
+/* Floor plan: hover (or tap, or focus) a room to preview it furnished. */
+(function () {
+  var plan = document.querySelector('[data-plan]');
+  if (!plan) return;
+  var img = plan.querySelector('[data-plan-img]');
+  var media = plan.querySelector('.plan-preview-media');
+  var titleEl = plan.querySelector('[data-plan-title]');
+  var textEl = plan.querySelector('[data-plan-text]');
+  if (!img || !titleEl || !textEl) return;
+
+  var BASE = 'https://images.unsplash.com/';
+  var SIZE = '?auto=format&fit=crop&w=900&q=75';
+  var rooms = {
+    'primary-bedroom': ['photo-1505693416388-ac5ce068fe85', 'Primary bedroom', 'A king bed with room to walk both sides, two nightstands and a bench at the foot.'],
+    'primary-bath':    ['photo-1552321554-5fefe8c9ef14', 'Primary bath', 'Double vanity along the long wall, tub under the window, shower behind the door.'],
+    'closet':          ['photo-1558997519-83ea9252edf8', 'Closet', 'Hanging on both sides with a shelf above, or a single wardrobe if you keep it simple.'],
+    'bedroom-2':       ['photo-1522771739844-6a9f6d5f14af', 'Bedroom 2', 'Queen bed, a dresser opposite and a reading chair in the corner by the window.'],
+    'bedroom-3':       ['photo-1600494603989-9650cf6ddd3d', 'Bedroom 3', 'Twelve by twelve takes a double bed, or a desk and shelves if you work from home.'],
+    'bath-2':          ['photo-1584622650111-993a426fbf0a', 'Bath 2', 'Tub and shower combination, single vanity, linen storage on the hall side.'],
+    'laundry':         ['photo-1626806787461-102c1bfaaea1', 'Laundry', 'Side by side washer and dryer with a counter over them and shelves above.'],
+    'entry':           ['photo-1556228453-efd6c1ff04f6', 'Entry', 'Bench and hooks by the front door, with the living room opening up to the right.'],
+    'kitchen':         ['photo-1556912173-3bb406ef7e77', 'Kitchen', 'Counters down both long walls, range on the outside wall, sink under the window.'],
+    'dining':          ['photo-1617806118233-18e1de247200', 'Dining', 'A table for eight sits comfortably, with the patio doors just behind it.'],
+    'living':          ['photo-1560448204-e02f11c3d0e2', 'Living room', 'Twenty-two feet across takes a full sofa, two chairs and a walkway behind them.'],
+    'garage':          ['photo-1605276374104-dee2a0ed3cd6', 'Two-car garage', 'Two cars with workbench depth left over along the back wall.'],
+    'patio':           ['photo-1600573472550-8090b5e0745e', 'Patio', 'Covered dining off the kitchen, with the rest of the yard beyond it.']
+  };
+  var base = {
+    src: img.getAttribute('src'),
+    alt: img.getAttribute('alt'),
+    title: titleEl.textContent,
+    text: textEl.textContent
+  };
+
+  /* Preload so the swap is instant on hover. */
+  Object.keys(rooms).forEach(function (key) {
+    var pre = new Image();
+    pre.src = BASE + rooms[key][0] + SIZE;
+  });
+
+  var current = null;
+  var pinned = null;
+  var timer = null;
+
+  function paint(key) {
+    if (key === current) return;
+    current = key;
+    var src, alt, title, text;
+    if (key && rooms[key]) {
+      src = BASE + rooms[key][0] + SIZE;
+      title = rooms[key][1];
+      text = rooms[key][2];
+      alt = title + ', furnished';
+    } else {
+      src = base.src; alt = base.alt; title = base.title; text = base.text;
+    }
+    if (media) {
+      media.setAttribute('data-swapping', 'true');
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () { media.removeAttribute('data-swapping'); }, 30);
+    }
+    img.setAttribute('src', src);
+    img.setAttribute('alt', alt);
+    titleEl.textContent = title;
+    textEl.textContent = text;
+    plan.querySelectorAll('[data-room]').forEach(function (zone) {
+      var on = zone.getAttribute('data-room') === key;
+      zone.setAttribute('data-active', on ? 'true' : 'false');
+      if (zone.tagName.toLowerCase() === 'button') zone.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /* Delegated: focus and mouse events do not fire reliably on SVG groups themselves. */
+  function keyFrom(target) {
+    var zone = target && target.closest ? target.closest('[data-room]') : null;
+    return zone ? zone.getAttribute('data-room') : null;
+  }
+
+  plan.addEventListener('mouseover', function (e) {
+    var key = keyFrom(e.target);
+    if (key) paint(key);
+  });
+  plan.addEventListener('focusin', function (e) {
+    var key = keyFrom(e.target);
+    if (key) paint(key);
+  });
+  plan.addEventListener('click', function (e) {
+    var key = keyFrom(e.target);
+    if (!key) return;
+    pinned = (pinned === key) ? null : key;
+    paint(pinned || key);
+  });
+
+  plan.addEventListener('mouseleave', function () { paint(pinned); });
+  plan.addEventListener('focusout', function (e) {
+    if (!plan.contains(e.relatedTarget)) paint(pinned);
+  });
 })();
 </script>
 </body>

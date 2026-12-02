@@ -1,0 +1,18 @@
+/*
+Theme Name: Larkline Estates by Pencilino
+Theme URI: https://asita3.sg-host.com/
+Author: Larkline Estates
+Author URI: https://asita3.sg-host.com/
+Description: A custom theme for Larkline Estates, a small real estate agency in Cypress, California. Built for the Pencilino plugin: the theme owns the layout and the design system, Pencilino owns the static text and images, and WordPress owns the pages, menus, listings and agents. Converted from the Larkline prototype.
+Version: 1.0.0
+Requires at least: 6.5
+Tested up to: 7.1
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: larkline-estates
+Tags: custom-theme, real-estate, pencilino
+*/
+
+/* The stylesheet that does the work is assets/css/theme.css, loaded through
+   wp_enqueue_style(). This file carries the theme header only. */

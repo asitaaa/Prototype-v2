@@ -94,6 +94,7 @@
   --panel-width: 23rem;
   --stack-height: 100vh;
   --plan-min-width: 34rem;
+  --plan-preview-width: 17rem;
   --stack-scale-depth: 0.06;
   --stack-dim-max: 0.55;
   --stack-lift: var(--size-48);
@@ -938,6 +939,71 @@ a:hover .media-frame img, .media-frame:hover img { transform: scale(1.04); }
 .plan-dim, .plan-label-muted { font-family: var(--body-font); font-size: var(--body-size-s); }
 .plan-dim { fill: var(--primary-dark-2); font-variant-numeric: tabular-nums; }
 .plan-label-muted { fill: var(--primary-dark-3); }
+
+/* Hover a room to preview it furnished */
+.plan-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.plan-zone { cursor: pointer; }
+.plan-hit { fill: transparent; stroke: none; }
+.plan-zone .plan-room, .plan-zone .plan-garage, .plan-zone .plan-outdoor {
+  transition: fill var(--speed-fast) var(--ease), stroke var(--speed-fast) var(--ease);
+}
+.plan-zone:hover .plan-room,
+.plan-zone[data-active="true"] .plan-room,
+.plan-zone:hover .plan-garage,
+.plan-zone[data-active="true"] .plan-garage,
+.plan-zone:hover .plan-outdoor,
+.plan-zone[data-active="true"] .plan-outdoor {
+  fill: var(--primary-transparent-1);
+  stroke: var(--primary-brand-1);
+}
+.plan-preview-media { border: var(--border-width) solid var(--primary-light-3); background-color: var(--primary-light-1); }
+.plan-preview-media:hover img { transform: none; }
+.plan-preview-media img { transition: opacity var(--speed-fast) var(--ease); }
+.plan-preview-media[data-swapping="true"] img { opacity: 0; }
+.plan-preview {
+  display: grid;
+  grid-template-columns: var(--plan-preview-width) minmax(0, 1fr);
+  align-items: center;
+}
+.plan-preview-copy { align-self: center; }
+
+/* Keyboard route into the plan: clipped until something inside takes focus. */
+.plan-keys {
+  height: var(--size-0);
+  overflow: hidden;
+  opacity: 0;
+  transition: height var(--speed-fast) var(--ease), opacity var(--speed-fast) var(--ease);
+}
+.plan-keys:focus-within {
+  height: auto;
+  opacity: 1;
+  padding-top: var(--size-16);
+}
+.plan-keys-hint { margin-bottom: var(--size-8); }
+.plan-keys-list { list-style: none; margin: var(--size-0); padding: var(--size-0); }
+.plan-key {
+  border: var(--border-width) solid var(--primary-light-3);
+  border-radius: var(--button-radius);
+  padding: var(--size-4) var(--size-12);
+  background-color: var(--primary-light-1);
+  color: var(--primary-dark-2);
+  font-family: var(--body-font);
+  font-size: var(--body-size-s);
+  cursor: pointer;
+}
+.plan-key:hover, .plan-key[data-active="true"] {
+  border-color: var(--primary-brand-1);
+  color: var(--primary-brand-1);
+}
+.plan-key:focus-visible { outline: var(--border-width-thick) solid var(--primary-brand-1); outline-offset: var(--size-4); }
+@media (max-width: 34rem) {
+  .plan-preview { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-preview-media img { transition: none; }
+  .plan-preview-media[data-swapping="true"] img { opacity: 1; }
+  .plan-keys { transition: none; }
+}
 
 /* ---------- Mobile contact bar (property page) ---------- */
 .contact-bar {
