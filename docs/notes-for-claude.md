@@ -16,4 +16,4 @@ one silently overwrites the other.
 
 ## Notes
 
-Wittenatestnotetoseeifthesyncworks.
+Written a test note to see if the sync works.
