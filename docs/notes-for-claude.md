@@ -17,3 +17,18 @@ one silently overwrites the other.
 ## Notes
 
 Written a test note to see if the sync works.
+
+## Requests
+
+| # | Request | Status | Evidence | Check it |
+| --- | --- | --- | --- | --- |
+| — | Nothing open yet. | — | — | — |
+
+Statuses are **Open**, **Doing**, **Done**, **Blocked** and **Won't**. Blocked
+always names what it is waiting on. Won't stays in the table rather than
+disappearing, so a declined request does not look like a forgotten one.
+
+Evidence is an identifier you can check without asking Claude: a commit SHA for
+anything in the repository, a Novamira group ID for anything in the WordPress
+database, or a URL for anything a visitor can see. Note that site changes such as
+menus never appear in the repository at all.

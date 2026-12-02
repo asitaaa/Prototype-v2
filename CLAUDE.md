@@ -34,6 +34,43 @@ Note that the ordinary site pages — Home, Journal, Brand guide — are *not* p
 this. Their `post_content` is empty; their words live in theme templates and
 Pencilino fields, so there is nothing in a page body to mirror.
 
+## How a request is tracked
+
+Work is asked for in chat; the notes page is context and an async inbox, not a
+trigger — nothing notifies a session when a note is saved, so it is read at the
+start of the next session and no earlier. Never imply a saved note causes work to
+happen.
+
+Every request follows this, because Asit should be able to confirm the work
+without taking Claude's word for it:
+
+1. **Restate it** in one line before starting, so a misread surfaces immediately.
+2. **Do it, then verify it** — load the page, re-read the row, run the command.
+   "Should work" is not done.
+3. **Report with an identifier from a ledger he can read without Claude**, plus
+   the one thing he would look at to disbelieve it.
+4. **Say what was not done** — parts skipped, assumptions made.
+5. **Record it in the Requests table** on both halves of the notes page, so the
+   status survives the session ending.
+
+Which ledger depends on where the change landed:
+
+| Change | Ledger | Identifier |
+| --- | --- | --- |
+| Code — theme, prototype, snippets | `git log` on asitaaa/Prototype-v2 | commit SHA |
+| Site database — menus, pages, settings, listings | Novamira AI Activity | `group_id`, via `novamira/list-changes` |
+| Anything visitor-facing | the live site | a URL and what should be seen there |
+
+Site changes leave **no trace in the repository**, so when the work was a menu,
+page, setting or listing, say so explicitly — otherwise he looks in GitHub, finds
+nothing, and reasonably concludes it was not done. Always call
+`novamira/describe-changes` with the request's `request_id` when WordPress work is
+finished, so the entry is recognizable in AI Activity later.
+
+Statuses in the Requests table are Open, Doing, Done, Blocked and Won't. Blocked
+names what it is waiting on. Won't stays in the table rather than being deleted,
+so a declined request never looks like a forgotten one.
+
 ## The live site is asita3, reached through Novamira
 
 The theme in `wordpress/larkline-estates/` is deployed to
