@@ -23,6 +23,7 @@ Written a test note to see if the sync works.
 | # | Request | Status | Evidence | Check it |
 | --- | --- | --- | --- | --- |
 | 1 | A link below the floor plan that pops open a virtual tour | Done | `1a9377c` | Open `property.html` in the prototype, scroll to Floor plan, click "Walk through the house in a virtual tour" |
+| 2 | Port that virtual tour to the WordPress theme | Done | `506ff2c`, and Novamira group `7a154a5a38bae26359c368d4af2c929c` for the site side | [Orange Avenue Ranch](https://asita3.sg-host.com/homes/orange-avenue-ranch/) &mdash; the link under the floor plan. Listings with no stops have no link, by design. |
 
 Statuses are **Open**, **Doing**, **Done**, **Blocked** and **Won't**. Blocked
 always names what it is waiting on. Won't stays in the table rather than
@@ -32,3 +33,17 @@ Evidence is an identifier you can check without asking Claude: a commit SHA for
 anything in the repository, a Novamira group ID for anything in the WordPress
 database, or a URL for anything a visitor can see. Note that site changes such as
 menus never appear in the repository at all.
+
+## Open follow-ups
+
+- **The Homes edit screen is half-converted.** The virtual tour repeater is built
+  to the current Pencilino field rules (sections, labels, help text, a real
+  repeater, a Media Library picker), and its shared look and behaviour now live
+  in the **Fields admin style** and **Fields admin scripts** snippets. The other
+  sixteen listing fields above it still use the old `form-table` markup, so the
+  one screen shows two styles. Converting them is mechanical but touches every
+  field's saving, so it was left out of the tour request rather than done
+  quietly. The Agents screen has the same gap.
+- **Only Orange Avenue Ranch has panoramas.** The other seven listings have no
+  tour stops, so they show no tour link. Four WebP panoramas (attachments 75-78,
+  2400x800, from Unsplash) were added for that one listing as the demo.
