@@ -17,9 +17,22 @@ have to think about which one Claude reads. So at the start of work on this
 project, read both before acting, and treat what is written there as instructions
 from him.
 
+The paired surfaces are:
+
+| GitHub (Pages CMS) | WordPress (private page) |
+| --- | --- |
+| `docs/notes-for-claude.md` | **Notes for Claude**, page ID 68, slug `notes-for-claude` |
+
+Pair any new note by matching the filename to the page slug, and keep the
+WordPress side private so no visitor can read it.
+
 Keeping them in step is mirror-on-request, not background automation: when he asks
 to sync, read both sides, show him what differs, then copy across. Never run a
 silent one-way overwrite — either side may hold the newer note.
+
+Note that the ordinary site pages — Home, Journal, Brand guide — are *not* part of
+this. Their `post_content` is empty; their words live in theme templates and
+Pencilino fields, so there is nothing in a page body to mirror.
 
 ## The live site is asita3, reached through Novamira
 
