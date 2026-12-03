@@ -1,0 +1,149 @@
+/* ==========================================================================
+   Larkline Estates: the sign-in screen
+   wp-login.php does not read the front-end :root, so the variables this file
+   uses are declared on body here, with the same values as the design system.
+   The body font is the same local file the front end loads. The heading
+   serif is not declared here: the only heading on this screen is the logo
+   image, so nothing would use it.
+   ========================================================================== */
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/dm-sans-latin.woff2") format("woff2");
+}
+body.login {
+  --pcl-primary-brand-1: #BF5711;
+  --pcl-primary-brand-2: #97410A;
+  --pcl-primary-light-1: #FBF8F4;
+  --pcl-primary-light-2: #F3EDE5;
+  --pcl-primary-light-3: #E2D7CA;
+  --pcl-primary-dark-1: #2D2A28;
+  --pcl-primary-dark-2: #4A4440;
+  --pcl-primary-dark-3: #6E655E;
+  --pcl-body-font: "DM Sans", system-ui, sans-serif;
+  --pcl-strong-weight: 600;
+  --pcl-radius-s: 0.375rem;
+  --pcl-radius-m: 0.75rem;
+  --pcl-button-radius: 9999px;
+
+  background-color: var(--pcl-primary-light-1);
+  font-family: var(--pcl-body-font);
+  color: var(--pcl-primary-dark-2);
+}
+
+/* The logo, from the Media Library, at the design's own proportions. */
+.login h1 { margin-bottom: 1.5rem; }
+.login h1 a {
+  width: 13rem;
+  height: 2.4rem;
+  margin: 0 auto;
+  background-size: contain;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+/* A line under the logo, so the screen says where you are. */
+.login #larkline-login-note {
+  max-width: 20rem;
+  margin: 0 auto 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--pcl-primary-dark-3);
+}
+
+.login form {
+  padding: 2rem;
+  background-color: #fff;
+  border: 1px solid var(--pcl-primary-light-3);
+  border-radius: var(--pcl-radius-m);
+  box-shadow: 0 8px 24px rgba(45, 42, 40, 0.08);
+}
+.login form label {
+  font-family: var(--pcl-body-font);
+  font-size: 0.875rem;
+  font-weight: var(--pcl-strong-weight);
+  color: var(--pcl-primary-dark-1);
+}
+
+.login input[type="text"],
+.login input[type="password"],
+.login input[type="email"] {
+  padding: 0.6rem 0.75rem;
+  font-family: var(--pcl-body-font);
+  font-size: 1rem;
+  color: var(--pcl-primary-dark-2);
+  background-color: var(--pcl-primary-light-1);
+  border: 1px solid var(--pcl-primary-light-3);
+  border-radius: var(--pcl-radius-s);
+  box-shadow: none;
+}
+.login input[type="text"]:focus,
+.login input[type="password"]:focus,
+.login input[type="email"]:focus {
+  border-color: var(--pcl-primary-brand-1);
+  outline: 2px solid var(--pcl-primary-brand-1);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+/* The one strong element on the screen, like a solid button on the site. */
+.login .button-primary {
+  width: 100%;
+  padding: 0.6rem 1.25rem;
+  font-family: var(--pcl-body-font);
+  font-size: 1rem;
+  font-weight: var(--pcl-strong-weight);
+  line-height: 1.4;
+  text-shadow: none;
+  color: var(--pcl-primary-light-1);
+  background-color: var(--pcl-primary-brand-1);
+  border: 1px solid var(--pcl-primary-brand-1);
+  border-radius: var(--pcl-button-radius);
+  box-shadow: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.login .button-primary:hover,
+.login .button-primary:focus {
+  color: var(--pcl-primary-light-1);
+  background-color: var(--pcl-primary-brand-2);
+  border-color: var(--pcl-primary-brand-2);
+  box-shadow: none;
+}
+.login .button-primary:focus-visible {
+  outline: 2px solid var(--pcl-primary-dark-1);
+  outline-offset: 2px;
+}
+
+.login .wp-pwd .button.wp-hide-pw {
+  color: var(--pcl-primary-dark-3);
+  box-shadow: none;
+}
+.login .wp-pwd .button.wp-hide-pw:focus-visible {
+  outline: 2px solid var(--pcl-primary-brand-1);
+  outline-offset: 1px;
+}
+
+.login #nav, .login #backtoblog { padding: 0; text-align: center; }
+.login #nav a, .login #backtoblog a {
+  font-size: 0.875rem;
+  font-weight: var(--pcl-strong-weight);
+  color: var(--pcl-primary-dark-3);
+}
+.login #nav a:hover, .login #backtoblog a:hover,
+.login #nav a:focus, .login #backtoblog a:focus { color: var(--pcl-primary-brand-2); }
+
+.login .message, .login .success {
+  border-left-color: var(--pcl-primary-brand-1);
+  border-radius: var(--pcl-radius-s);
+}
+.login #login_error {
+  border-left-color: var(--pcl-primary-brand-2);
+  border-radius: var(--pcl-radius-s);
+}
+
+.login .privacy-policy-page-link { display: none; }
+.login .language-switcher { margin-top: 1rem; }

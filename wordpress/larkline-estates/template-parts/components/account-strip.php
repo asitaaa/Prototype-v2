@@ -108,7 +108,7 @@ foreach ( preg_split( '/\s+/', trim( (string) $larkline_name ) ) as $larkline_wo
 			</a>
 		<?php endif; ?>
 
-		<a class="account-strip__out pcl-body-s" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>">
+		<a class="account-strip__out pcl-body-s" href="<?php echo esc_url( wp_logout_url() ); ?>">
 			<?php
 			larkline_text(
 				'global.account.logout',
