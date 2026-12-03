@@ -27,6 +27,13 @@ Written a test note to see if the sync works.
 | 3 | Rooms on every listing, floor plan hover, and no more panning | Done | `35434c2`, and Novamira group `d4a3753e0ada044737aaf34c05c721c6` for the site side | [Orange Avenue Ranch](https://asita3.sg-host.com/homes/orange-avenue-ranch/) &mdash; point at a room on the plan; the tour fits each photo instead of panning. All eight listings now have a tour. |
 | 4 | Delete the old tour meta and panoramas; mock floor plans everywhere | Done | `b611769`, and Novamira group `ab5bf2ed7097e9c4d27c631c31282577` for the site side | Any listing, for example [Los Alamitos Townhome](https://asita3.sg-host.com/homes/los-alamitos-townhome/) &mdash; every one of the eight now has a plan you can point at. |
 | 5 | Give every listing its own photos, and delete the shared ones | Done | `990d3de`, and Novamira group `6467a716b75265dbe038f7bf08ba9e3a` for the site side | Open two listings side by side &mdash; no photo appears on both. 75 rooms, 75 photos. |
+| 6 | Every relevant field on Properties and Agents, with the listing agent readable from both sides | Done | `a9fb628`, and Novamira group `c82219fe8c4c3a51e375b54d14f4195d` for the site side | [Daniel Reyes](https://asita3.sg-host.com/agents/daniel-reyes/) &mdash; a new agent page listing his three properties. Ten new listing fields and six new agent fields sit on their edit screens, empty until someone types into them. |
+| 7 | A logged-in dashboard, and a header-and-detail screen for editing a property | Done | `9aadb58`, `2bb5e4e`, and Novamira group `21cf10bbb1f7cd74339c64607ed15406` for the site side | Sign in and open [My properties](https://asita3.sg-host.com/my-properties/). Signed out it sends you to the sign-in screen. |
+| 8 | A role that can manage properties and nothing else | Done | `9aadb58`, and Novamira group `9f22232932fe7235d610f6637c3b2e2a` for the site side | Users &rarr; Add user &rarr; the role **Larkline agent**. It holds `read`, `upload_files` and `larkline_manage_own_properties`, and nothing else. |
+| 9 | The agent's login, a password field and a force-reset flag | Done | `73f9714`, and Novamira group `69affbf288c3dad571f109362fda0942` for the site side | Any agent &rarr; the **Signing in** box. The password is write-only: it sets the WordPress account and is never stored on the agent. |
+| 10 | An agent never sees wp-admin, and can put a property in the trash | Done | `065e75b`, and Novamira group `10a98d421280956c2045b7b089f40d45` for the site side | As an agent, typing a wp-admin address lands on My properties instead. Delete on any row asks first, then trashes. |
+| 11 | A strip across the top for whoever is signed in | Done | `02ef68b`, and Novamira group `e94b03d66517d3f74ecac245749c2645` for the site side | Any page while signed in &mdash; photo, name, My properties and Log out. Signed out there is no strip at all. |
+| 12 | Log out to a sign-in screen that matches the site | Done | `2bb88e6`, and Novamira group `55fd6c7f543b5e6fd62e9f97bdaef347` for the site side | [The sign-in screen](https://asita3.sg-host.com/wp-login.php) &mdash; the Larkline logo, the brand colours and the site's own font. Logging out lands there. |
 
 Statuses are **Open**, **Doing**, **Done**, **Blocked** and **Won't**. Blocked
 always names what it is waiting on. Won't stays in the table rather than
@@ -39,29 +46,30 @@ menus never appear in the repository at all.
 
 ## Open follow-ups
 
-- **The Homes edit screen is half-converted.** The virtual tour repeater is built
-  to the current Pencilino field rules (sections, labels, help text, a real
-  repeater, a Media Library picker), and its shared look and behaviour now live
-  in the **Fields admin style** and **Fields admin scripts** snippets. The other
-  sixteen listing fields above it still use the old `form-table` markup, so the
-  one screen shows two styles. Converting them is mechanical but touches every
-  field's saving, so it was left out of the tour request rather than done
-  quietly. The Agents screen has the same gap.
-- **Room photos are shared between listings.** All eight listings have rooms
-  now, but they draw on fourteen WebP photos (attachments 80-93, 1600x900, from
-  Unsplash), so the same kitchen photo appears on several listings. Real photos
-  per listing would replace them one row at a time.
-- **Only Orange Avenue Ranch has a floor plan**, so it is the only listing with
-  hotspots. Its thirteen rooms are positioned from the prototype's own plan
-  geometry. A listing with rooms but no plan simply shows the tour link on its
-  own, with no plan section.
 - **The floor plans on seven listings are mock-ups, not real plans.** They are
   drawn by `tools/make-mock-floor-plans.py` and match each listing's bedroom and
   bathroom count and rough size, but they are invented. Orange Avenue Ranch keeps
   its original plan. Replacing any of them means uploading the real drawing and
   retyping that listing's room positions.
-- **Every room now has its own photo**: 75 rooms, 75 distinct Unsplash photos,
-  none shared between listings. Each attachment is named for its listing and
-  room, carries the photographer's credit in its caption, and keeps the Unsplash
-  ID in `_larkline_unsplash_id` so a photo can be traced back to its source.
-  They are still stock photographs of other people's houses, not these homes.
+- **Every room has its own photo**: 75 rooms, 75 distinct Unsplash photos, none
+  shared between listings. Each attachment is named for its listing and room,
+  carries the photographer's credit in its caption, and keeps the Unsplash ID in
+  `_larkline_unsplash_id`. They are still stock photographs of other people's
+  houses, not these homes.
+- **The gallery is still a list of attachment IDs.** On the WordPress screen it
+  is a comma-separated text field, which the field rules say it should not be. It
+  and the floor plan are both withheld from the agent's own form for that reason,
+  so those two stay with the office.
+- **A new agent's photo picker looks empty.** The Media Library shows someone
+  only their own uploads, and all 75 room photos belong to `asitaaa`. An agent can
+  upload their own, but cannot pick from what is already there. Letting agents
+  browse the shared library is a one-line change if that turns out to matter.
+- **Nothing enforces the force-password-reset flag.** It is recorded on the agent
+  and reads false everywhere, by request. Acting on it means catching the sign-in
+  and sending the agent to a password change first.
+- **Two paths are built but unexercised.** Setting a password for an account
+  other than your own has only ever hit the "this is your own account" branch,
+  because there was one user at the time. And the sign-in screen has been checked
+  at desktop width only, not on a phone.
+- **A test property is in the trash.** "Delete path test (safe to remove)", ID
+  183, left there deliberately rather than deleted permanently.
