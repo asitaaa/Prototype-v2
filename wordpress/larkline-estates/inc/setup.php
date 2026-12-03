@@ -62,6 +62,29 @@ function larkline_assets() {
 		array( 'strategy' => 'defer', 'in_footer' => true )
 	);
 
+	if ( larkline_on_dashboard_page() ) {
+		if ( current_user_can( 'upload_files' ) ) {
+			wp_enqueue_media();
+		}
+
+		wp_enqueue_script(
+			'larkline-property-editor',
+			LARKLINE_URI . '/assets/js/property-editor.js',
+			array(),
+			LARKLINE_VERSION,
+			array( 'strategy' => 'defer', 'in_footer' => true )
+		);
+
+		wp_localize_script(
+			'larkline-property-editor',
+			'larklineEditor',
+			array(
+				'chooseTitle'  => __( 'Choose a room photo', 'larkline-estates' ),
+				'chooseButton' => __( 'Use photo', 'larkline-estates' ),
+			)
+		);
+	}
+
 	if ( larkline_has_valuation_form() ) {
 		wp_enqueue_script(
 			'larkline-valuation-form',

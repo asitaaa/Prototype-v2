@@ -40,6 +40,21 @@ function larkline_has_valuation_form() {
 }
 
 /**
+ * Is this one of the two logged-in dashboard pages?
+ *
+ * The editor script and the Media Library are loaded there and nowhere else.
+ *
+ * @return bool
+ */
+function larkline_on_dashboard_page() {
+	if ( ! is_user_logged_in() || ! function_exists( 'larkline_dashboard_slugs' ) ) {
+		return false;
+	}
+
+	return is_page( array_values( larkline_dashboard_slugs() ) );
+}
+
+/**
  * Print one icon from the sprite in the footer.
  *
  * Interface icons are structural design assets, so they stay in the theme.

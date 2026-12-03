@@ -905,6 +905,91 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
 }
 .particulars dd { font-weight: var(--pcl-strong-weight); }
 
+/* ---------- The logged-in dashboard ---------- */
+.dash-list { list-style: none; }
+.dash-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 7rem) minmax(0, 9rem) auto;
+  align-items: center;
+  padding: var(--pcl-size-20);
+  background-color: var(--pcl-primary-light-1);
+  border: 1px solid var(--pcl-primary-light-3);
+}
+.dash-row__title { text-decoration: none; color: inherit; }
+.dash-row__title:hover { color: var(--pcl-primary-brand-2); }
+
+/* ---------- The property form ---------- */
+.form-section {
+  padding-top: var(--pcl-size-24);
+  border-top: 1px solid var(--pcl-primary-light-3);
+}
+.form-section__title { margin: 0; }
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(var(--form-cols, 1), minmax(0, 1fr));
+  align-items: start;
+}
+.form-label { font-weight: var(--pcl-strong-weight); color: var(--pcl-primary-dark-1); }
+.form-input {
+  width: 100%;
+  padding: var(--pcl-size-12);
+  font-family: var(--pcl-body-font);
+  font-size: var(--pcl-body-size-m);
+  color: var(--pcl-primary-dark-2);
+  background-color: var(--pcl-primary-light-1);
+  border: 1px solid var(--pcl-primary-light-3);
+  border-radius: var(--pcl-radius-s);
+}
+.form-input:focus-visible {
+  outline: 2px solid var(--pcl-primary-brand-1);
+  outline-offset: 1px;
+}
+.form-note { border: 1px solid var(--pcl-primary-light-3); }
+.form-note--good { background-color: var(--pcl-primary-transparent-1); color: var(--pcl-primary-brand-2); }
+.form-note--snag { background-color: var(--pcl-primary-light-2); color: var(--pcl-primary-dark-1); }
+.form-actions {
+  padding-top: var(--pcl-size-24);
+  border-top: 1px solid var(--pcl-primary-light-3);
+}
+
+/* The detail rows: one room each. */
+.room-rows { list-style: none; }
+.room-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  padding: var(--pcl-size-16);
+  background-color: var(--pcl-primary-light-1);
+  border: 1px solid var(--pcl-primary-light-3);
+  border-radius: var(--pcl-radius-m);
+}
+.room-photo { width: 7rem; }
+.room-thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--pcl-primary-light-2);
+  text-align: center;
+}
+.room-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.room-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.room-spot { grid-column: 1 / -1; }
+.room-spot__inputs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.room-action {
+  padding: var(--pcl-size-8) var(--pcl-size-12);
+  font-family: var(--pcl-body-font);
+  font-weight: var(--pcl-strong-weight);
+  color: var(--pcl-primary-dark-2);
+  background-color: var(--pcl-primary-light-2);
+  border: 1px solid var(--pcl-primary-light-3);
+  border-radius: var(--pcl-radius-s);
+  cursor: pointer;
+}
+.room-action:hover { color: var(--pcl-primary-brand-2); }
+.room-action:focus-visible { outline: 2px solid var(--pcl-primary-brand-1); outline-offset: 1px; }
+.room-action[disabled] { opacity: 0.4; cursor: default; }
+
 /* ---------- One agent ---------- */
 .agent-header {
   display: grid;
@@ -1234,6 +1319,11 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
   .hero-quote { justify-self: start; }
   .split-grid, .about-grid, .property-layout { grid-template-columns: minmax(0, 1fr); }
   .agent-header { grid-template-columns: minmax(0, 1fr); }
+  .dash-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--pcl-size-8); }
+  .room-row { grid-template-columns: minmax(0, 1fr); }
+  .room-photo { width: 100%; max-width: 10rem; }
+  .room-fields { grid-template-columns: minmax(0, 1fr); }
+  .room-actions { flex-direction: row; }
   .agent-portrait { max-width: 20rem; }
   .agent-panel { position: static; }
   .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1320,6 +1410,8 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
   .gallery .photo-frame { aspect-ratio: 4 / 3; }
   .key-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .particulars { grid-template-columns: minmax(0, 1fr); }
+  .form-row { grid-template-columns: minmax(0, 1fr); }
+  .room-spot__inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contact-bar { display: grid; }
   .has-contact-bar { padding-bottom: var(--pcl-size-96); }
   .has-contact-bar .to-top { bottom: var(--pcl-size-96); }
