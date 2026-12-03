@@ -37,6 +37,8 @@ Written a test note to see if the sync works.
 | 13 | The live site and the GitHub Pages prototype are not synced | Done | `b0dbd7c`, and Novamira group `643ea6213e413790763568fa0566fda8` for the site side | The streets headings on [the homepage](https://asita3.sg-host.com/) &mdash; "Cypress, La Palma &amp; Buena Park", not "Cypress &amp; La Palma &amp; Buena Park". GitHub Pages was already serving the current commit, so the drift was all on the WordPress side. |
 | 14 | An agent clicks their photo in the strip to update their own info, with a profile picture from their own computer | Done | `d2c9b00`, and Novamira group `26f02d99fedc49d02dc2489569a6ef2a` for the site side | Sign in as the agent and click the photo at the top left &rarr; [My profile](https://asita3.sg-host.com/my-profile/). Eleven fields and a file picker for the photo. One real save was **not** exercised over HTTP &mdash; see the follow-ups. |
 | 15 | Role should be office-only, moved to read-only | Done | `db54c26`, and Novamira group `4a1010f505502bef7d71d161d12ec4b6` for the site side | [My profile](https://asita3.sg-host.com/my-profile/) as the agent &mdash; the job title is now text under "Set by the office", not a field. Ten fields are editable, one is not, and the save loop walks only the editable ten, so a crafted form cannot write it either. |
+| 16 | Reuse photos the prototype already has for the tour | Done | `ed1b425` | Open `property.html`, click "Walk through the house in a virtual tour": thirteen rooms, not four. No photograph was added &mdash; the prototype already described all thirteen for the floor plan, and the tour now reads that same table. |
+| 17 | The office's photo in the strip should go somewhere too | Done | `dc91809`, and Novamira group `368ca3674f032bd160955d83c702a226` for the site side | Signed in as `asitaaa`, the initials at the top left now link to Agents in wp-admin. As the agent they still link to [My profile](https://asita3.sg-host.com/my-profile/). |
 
 Statuses are **Open**, **Doing**, **Done**, **Blocked** and **Won't**. Blocked
 always names what it is waiting on. Won't stays in the table rather than
@@ -92,14 +94,10 @@ menus never appear in the repository at all.
   upload as my own account rather than as somebody else's. Daniel Reyes was
   left untouched.
 
-- **The prototype's virtual tour still covers four rooms of thirteen.** Its
-  floor plan has all thirteen and the live listing has a photo for each, but
-  the prototype's tour has photos for the living room, kitchen, primary bedroom
-  and patio only. Closing that needs nine more `images.unsplash.com` URLs,
-  which could not be sourced: the IDs stored on the site are Unsplash's short
-  IDs rather than CDN paths, and unsplash.com refuses a direct fetch. Either
-  reuse photos the prototype already has, or point it at the live site's own
-  uploads.
+- **Three of the four agents have no login.** Only Daniel Reyes is linked to a
+  WordPress account, so he is the only one who can reach My profile. Priya
+  Nair, Marcus Bell and Sofia Lindqvist are edited by the office under Agents
+  until someone gives them one, in the Signing in box.
 
 - **Three differences between the two sites are deliberate.** The prototype's
   footer says "Prototype v2." and the live one does not; the live valuation
