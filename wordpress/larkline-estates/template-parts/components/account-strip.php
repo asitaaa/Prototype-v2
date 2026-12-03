@@ -8,6 +8,11 @@
  * fields, and they read the same everywhere because this part lives in one
  * file.
  *
+ * The photo is a link: to their own profile for an agent, to the Agents
+ * screen for the office. The office has no agent record, so what it sees
+ * under that link is the initials and never a managed region; the region
+ * only appears for an agent, who has no Dev mode to click it with.
+ *
  * Renders nothing for a visitor who is not signed in.
  *
  * @package Larkline_Estates
@@ -28,11 +33,22 @@ $larkline_name = $larkline_agent ? get_the_title( $larkline_agent ) : $larkline_
 $larkline_role = $larkline_agent ? larkline_meta( $larkline_agent->ID, 'role' ) : '';
 $larkline_desk = larkline_has_dashboard() && larkline_dashboard_user_may_use( $larkline_me->ID );
 
-// Only an agent has a profile of their own to edit; the office edits
-// agents in WordPress, so their photo is not a link to anything.
-$larkline_profile = ( $larkline_desk && $larkline_agent )
-	? larkline_dashboard_link( 'profile' )
-	: '';
+/*
+ * Where the photo goes. An agent has a profile of their own, on the front
+ * end. The office has no agent record, so it goes to the Agents screen and
+ * picks one there: the same place it already edits them, rather than a
+ * second way into the same fields.
+ */
+$larkline_profile = '';
+$larkline_profile_label = '';
+
+if ( $larkline_desk && $larkline_agent ) {
+	$larkline_profile       = larkline_dashboard_link( 'profile' );
+	$larkline_profile_label = __( 'Edit my profile', 'larkline-estates' );
+} elseif ( current_user_can( 'edit_others_posts' ) && post_type_exists( 'larkline_agent' ) ) {
+	$larkline_profile       = admin_url( 'edit.php?post_type=larkline_agent' );
+	$larkline_profile_label = __( 'Edit agents', 'larkline-estates' );
+}
 
 // Initials rather than a Gravatar: no request leaves the site for a photo.
 $larkline_initials = '';
@@ -57,7 +73,7 @@ foreach ( preg_split( '/\s+/', trim( (string) $larkline_name ) ) as $larkline_wo
 			printf(
 				'<a class="account-strip__me" href="%s" title="%s">',
 				esc_url( $larkline_profile ),
-				esc_attr__( 'Edit my profile', 'larkline-estates' )
+				esc_attr( $larkline_profile_label )
 			);
 		}
 
@@ -89,7 +105,7 @@ foreach ( preg_split( '/\s+/', trim( (string) $larkline_name ) ) as $larkline_wo
 			// The picture itself has no alt text, so the link says where it goes.
 			printf(
 				'<span class="visually-hidden">%s</span></a>',
-				esc_html__( 'Edit my profile', 'larkline-estates' )
+				esc_html( $larkline_profile_label )
 			);
 		}
 		?>

@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LARKLINE_VERSION', '1.8.1' );
+define( 'LARKLINE_VERSION', '1.8.2' );
 define( 'LARKLINE_DIR', get_template_directory() );
 define( 'LARKLINE_URI', get_template_directory_uri() );
 
