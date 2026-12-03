@@ -11,9 +11,12 @@
  * input, not the Media Library: an agent only sees their own uploads there,
  * so the picker would look empty to someone new.
  *
- * What the office keeps is shown but not editable: which login this profile
- * belongs to, and the cities it covers. Both decide what an account may do
- * or where it appears, so neither is an agent's to change.
+ * What the office keeps is shown but not editable: the job title it gives
+ * someone, which login this profile belongs to, and the cities it covers.
+ * Those decide what an account is called, what it may do and where it
+ * appears, so none of them is an agent's to change. The list of office-owned
+ * fields comes from the dashboard snippet, so adding one there moves it from
+ * the form to the read-only section on its own.
  *
  * Keep this page Published but out of every menu. It sends anyone who is not
  * signed in to the login screen.
@@ -111,6 +114,9 @@ $larkline_snag  = isset( $_GET['problem'] ) ? sanitize_key( $_GET['problem'] ) :
 				? larkline_service_areas( $larkline_id, ', ' )
 				: '';
 			$larkline_login    = get_userdata( $larkline_user );
+			$larkline_office   = function_exists( 'larkline_profile_office_fields' )
+				? larkline_profile_office_fields()
+				: array();
 			?>
 
 			<?php if ( $larkline_saved ) : ?>
@@ -288,6 +294,28 @@ $larkline_snag  = isset( $_GET['problem'] ) ? sanitize_key( $_GET['problem'] ) :
 					</span>
 
 					<dl class="particulars pcl-gap-20 pcl-body-m pcl-body-on-light">
+						<?php
+						foreach ( $larkline_office as $larkline_key ) :
+							if ( ! isset( $larkline_fields[ $larkline_key ] ) ) {
+								continue;
+							}
+
+							$larkline_held = larkline_meta( $larkline_id, $larkline_key );
+							?>
+							<div class="particulars__row pcl-flex-column pcl-gap-4">
+								<dt class="pcl-body-s pcl-detail-on-light">
+									<?php echo esc_html( $larkline_fields[ $larkline_key ]['label'] ); ?>
+								</dt>
+								<dd class="pcl-body-m pcl-heading-on-light">
+									<?php
+									echo '' !== (string) $larkline_held
+										? esc_html( $larkline_held )
+										: esc_html__( 'Not set yet', 'larkline-estates' );
+									?>
+								</dd>
+							</div>
+						<?php endforeach; ?>
+
 						<div class="particulars__row pcl-flex-column pcl-gap-4">
 							<dt class="pcl-body-s pcl-detail-on-light"><?php esc_html_e( 'You sign in as', 'larkline-estates' ); ?></dt>
 							<dd class="pcl-body-m pcl-heading-on-light">

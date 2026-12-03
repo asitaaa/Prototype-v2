@@ -664,11 +664,27 @@ add_action(
 );
 
 /**
+ * The fields on an agent that the office keeps.
+ *
+ * role is the job title the office gives someone, not something an agent
+ * decides about themselves, so the profile page shows it beside the login
+ * and the cities rather than as an input.
+ *
+ * @return string[]
+ */
+function larkline_profile_office_fields() {
+	return array( 'role' );
+}
+
+/**
  * Which of an agent's own fields they may change about themselves.
  *
  * Everything on larkline_agent_field_list() except the ones the office owns.
  * Nothing here can change who the account is or what it may do: the login
  * link and the force-reset flag are not fields, and this never reads them.
+ *
+ * The save loop walks this list, so a field left out of it is not written
+ * even if a crafted form posts it.
  *
  * @return string[]
  */
@@ -677,14 +693,17 @@ function larkline_profile_editable_fields() {
 		return array();
 	}
 
-	$keys = array_keys( larkline_agent_field_list() );
+	$keys = array_diff(
+		array_keys( larkline_agent_field_list() ),
+		larkline_profile_office_fields()
+	);
 
 	/**
 	 * Filters the fields an agent may edit on their own profile.
 	 *
 	 * @param string[] $keys Field keys.
 	 */
-	return (array) apply_filters( 'larkline_profile_editable_fields', $keys );
+	return array_values( (array) apply_filters( 'larkline_profile_editable_fields', $keys ) );
 }
 
 /**
