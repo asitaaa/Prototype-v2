@@ -25,7 +25,7 @@ Written a test note to see if the sync works.
 | 1 | A link below the floor plan that pops open a virtual tour | Done | `1a9377c` | Open `property.html` in the prototype, scroll to Floor plan, click "Walk through the house in a virtual tour" |
 | 2 | Port that virtual tour to the WordPress theme | Done | `506ff2c`, and Novamira group `7a154a5a38bae26359c368d4af2c929c` for the site side | [Orange Avenue Ranch](https://asita3.sg-host.com/homes/orange-avenue-ranch/) &mdash; the link under the floor plan. Listings with no stops have no link, by design. |
 | 3 | Rooms on every listing, floor plan hover, and no more panning | Done | `35434c2`, and Novamira group `d4a3753e0ada044737aaf34c05c721c6` for the site side | [Orange Avenue Ranch](https://asita3.sg-host.com/homes/orange-avenue-ranch/) &mdash; point at a room on the plan; the tour fits each photo instead of panning. All eight listings now have a tour. |
-| 4 | Delete the old tour meta and panoramas; mock floor plans everywhere | Done | `REPLACE_SHA`, and Novamira group `ab5bf2ed7097e9c4d27c631c31282577` for the site side | Any listing, for example [Los Alamitos Townhome](https://asita3.sg-host.com/homes/los-alamitos-townhome/) &mdash; every one of the eight now has a plan you can point at. |
+| 4 | Delete the old tour meta and panoramas; mock floor plans everywhere | Done | `b611769`, and Novamira group `ab5bf2ed7097e9c4d27c631c31282577` for the site side | Any listing, for example [Los Alamitos Townhome](https://asita3.sg-host.com/homes/los-alamitos-townhome/) &mdash; every one of the eight now has a plan you can point at. |
 
 Statuses are **Open**, **Doing**, **Done**, **Blocked** and **Won't**. Blocked
 always names what it is waiting on. Won't stays in the table rather than
