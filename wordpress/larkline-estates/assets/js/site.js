@@ -1,3 +1,32 @@
+(function () {
+	"use strict";
+
+	/* The signed-in strip sits above the header, and both the body's top
+	   padding and the header's offset are set from its height. Its height
+	   depends on its own content and on how it wraps, so it is measured
+	   rather than assumed. */
+	var strip = document.querySelector(".account-strip");
+
+	if (strip) {
+		var apply = function () {
+			document.documentElement.style.setProperty(
+				"--account-strip",
+				strip.offsetHeight + "px"
+			);
+		};
+
+		apply();
+
+		if (window.ResizeObserver) {
+			new ResizeObserver(apply).observe(strip);
+		} else {
+			window.addEventListener("resize", apply);
+		}
+
+		window.addEventListener("load", apply);
+	}
+})();
+
 /* Larkline Estates: site behaviour.
    No library. Scroll work is passive and batched into requestAnimationFrame. */
 (function () {

@@ -137,6 +137,11 @@ function larkline_body_class( $classes ) {
 		$classes[] = 'has-contact-bar';
 	}
 
+	// The signed-in strip sits above the header, so the page makes room.
+	if ( is_user_logged_in() ) {
+		$classes[] = 'has-account-strip';
+	}
+
 	return $classes;
 }
 add_filter( 'body_class', 'larkline_body_class' );

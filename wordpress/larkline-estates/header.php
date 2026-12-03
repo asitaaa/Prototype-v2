@@ -27,6 +27,8 @@ $larkline_theme = $larkline_solid ? 'light' : 'dark';
 
 <a class="skip-link pcl-btn-solid" href="#content"><?php esc_html_e( 'Skip to content', 'larkline-estates' ); ?></a>
 
+<?php get_template_part( 'template-parts/components/account-strip' ); ?>
+
 <?php get_template_part( 'template-parts/icons' ); ?>
 
 <header class="<?php echo esc_attr( $larkline_bar ); ?> site-bar pcl-boxed-l pcl-pad-tb-16 pcl-flex-row pcl-flex-align-center pcl-flex-justify-between pcl-gap-24"
