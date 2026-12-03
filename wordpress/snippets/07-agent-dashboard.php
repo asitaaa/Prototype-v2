@@ -71,6 +71,25 @@ add_action(
 				},
 			)
 		);
+
+		// Must this agent choose a new password the next time they sign in?
+		// Off to begin with. Nothing acts on it yet; it is the flag only.
+		register_post_meta(
+			'larkline_agent',
+			'_larkline_force_password_reset',
+			array(
+				'type'              => 'boolean',
+				'single'            => true,
+				'default'           => false,
+				'show_in_rest'      => false,
+				'sanitize_callback' => function ( $value ) {
+					return empty( $value ) ? 0 : 1;
+				},
+				'auth_callback'     => function () {
+					return current_user_can( 'edit_posts' );
+				},
+			)
+		);
 	},
 	7
 );
@@ -509,7 +528,12 @@ add_action(
 );
 
 /**
- * Which WordPress login is this agent.
+ * Which WordPress login is this agent, and the two things the office sets
+ * about it.
+ *
+ * The password is write-only. WordPress already owns it, hashed, in the user
+ * table, so this field sets that and keeps nothing: it is never filled in
+ * when the screen is drawn and never stored in post meta.
  *
  * @param WP_Post $post Current agent.
  */
@@ -517,10 +541,15 @@ function larkline_agent_login_box( $post ) {
 	wp_nonce_field( 'larkline_agent_login_save', 'larkline_agent_login_nonce' );
 
 	$current = (int) get_post_meta( $post->ID, '_larkline_user_id', true );
+	$forced  = (int) get_post_meta( $post->ID, '_larkline_force_password_reset', true );
+	$linked  = $current ? get_userdata( $current ) : false;
 
-	echo '<div class="larkline-fields"><span class="larkline-field larkline-field--block">';
+	echo '<div class="larkline-fields">';
+
+	// Which account.
+	echo '<span class="larkline-field larkline-field--block">';
 	echo '<label class="larkline-field__label" for="_larkline_user_id">WordPress login</label>';
-	echo '<span class="larkline-field__help">The account this agent signs in with. They then see their own properties under My properties.</span>';
+	echo '<span class="larkline-field__help">The account this agent signs in with. They then see their own properties under My properties. Give it the Larkline agent role.</span>';
 	echo '<select id="_larkline_user_id" name="_larkline_user_id"><option value="0">No login yet</option>';
 
 	foreach ( get_users( array( 'orderby' => 'display_name' ) ) as $user ) {
@@ -532,7 +561,57 @@ function larkline_agent_login_box( $post ) {
 		);
 	}
 
-	echo '</select></span></div>';
+	echo '</select></span>';
+
+	// The user name they actually type, read from the account itself.
+	if ( $linked ) {
+		echo '<span class="larkline-field larkline-field--block">';
+		echo '<span class="larkline-field__label">Signs in as</span>';
+		printf(
+			'<span class="larkline-field__help">%s</span>',
+			esc_html( $linked->user_login . ( $linked->user_email ? ' · ' . $linked->user_email : '' ) )
+		);
+		printf(
+			'<a href="%s">Edit this account in WordPress</a>',
+			esc_url( get_edit_user_link( $current ) )
+		);
+		echo '</span>';
+	}
+
+	// Setting a password, write-only.
+	if ( $linked && current_user_can( 'edit_user', $current ) ) {
+		$is_me = ( $current === get_current_user_id() );
+
+		echo '<span class="larkline-field larkline-field--block">';
+		echo '<label class="larkline-field__label" for="larkline_new_password">Set a new password</label>';
+
+		if ( $is_me ) {
+			echo '<span class="larkline-field__help">This is your own account. Change your own password on your profile screen, so saving an agent never signs you out.</span>';
+		} else {
+			echo '<span class="larkline-field__help">Type a password to set it on that account now. Leave it empty to leave the password alone. It is never shown here again and never stored on the agent, only on the WordPress account. Setting it signs the agent out everywhere.</span>';
+			echo '<input type="password" id="larkline_new_password" name="larkline_new_password" value="" autocomplete="new-password" spellcheck="false">';
+		}
+
+		echo '</span>';
+	} elseif ( ! $linked ) {
+		echo '<span class="larkline-field larkline-field--block">';
+		echo '<span class="larkline-field__label">Set a new password</span>';
+		echo '<span class="larkline-field__help">Pick a login above and save first, then a password can be set here.</span>';
+		echo '</span>';
+	}
+
+	// The flag. Off unless someone turns it on; nothing acts on it yet.
+	echo '<span class="larkline-field larkline-field--block">';
+	echo '<span class="larkline-field__label">At the next sign-in</span>';
+	echo '<input type="hidden" name="_larkline_force_password_reset_present" value="1">';
+	printf(
+		'<label><input type="checkbox" name="_larkline_force_password_reset" value="1"%s> Make this agent choose a new password</label>',
+		checked( $forced, 1, false )
+	);
+	echo '<span class="larkline-field__help">Off to begin with. Nothing enforces it yet, so for now it records the intention only.</span>';
+	echo '</span>';
+
+	echo '</div>';
 }
 
 add_action(
@@ -554,11 +633,41 @@ add_action(
 			return;
 		}
 
+		// The flag, saved from its own marker so unticking it sticks.
+		if ( isset( $_POST['_larkline_force_password_reset_present'] ) ) {
+			update_post_meta(
+				$post_id,
+				'_larkline_force_password_reset',
+				empty( $_POST['_larkline_force_password_reset'] ) ? 0 : 1
+			);
+		}
+
 		if ( ! isset( $_POST['_larkline_user_id'] ) ) {
 			return;
 		}
 
 		$user_id = absint( $_POST['_larkline_user_id'] );
+
+		// A new password, set on the WordPress account and kept nowhere else.
+		// Not read through any sanitiser that would alter the characters, and
+		// never written to post meta.
+		if ( ! empty( $_POST['larkline_new_password'] ) ) {
+			$for  = $user_id ? $user_id : (int) get_post_meta( $post_id, '_larkline_user_id', true );
+			$mine = ( $for === get_current_user_id() );
+
+			if ( $for && ! $mine && current_user_can( 'edit_user', $for ) ) {
+				$fresh = (string) wp_unslash( $_POST['larkline_new_password'] );
+
+				if ( '' !== trim( $fresh ) ) {
+					wp_set_password( $fresh, $for );
+				}
+
+				unset( $fresh );
+			}
+		}
+
+		// Whatever happened, the typed password leaves no trace in this request.
+		unset( $_POST['larkline_new_password'] );
 
 		// One login belongs to one agent, so clear it anywhere else first.
 		if ( $user_id ) {
