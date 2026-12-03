@@ -43,6 +43,17 @@ function larkline_setup() {
 add_action( 'after_setup_theme', 'larkline_setup' );
 
 /**
+ * The title separator. WordPress uses an en dash; the prototype's titles and
+ * the rest of the site's typography use a middle dot.
+ *
+ * @return string
+ */
+function larkline_title_separator() {
+	return "\u{00b7}";
+}
+add_filter( 'document_title_separator', 'larkline_title_separator' );
+
+/**
  * Stylesheet and scripts. Everything through wp_enqueue_*, nothing hand-written
  * into header.php.
  */

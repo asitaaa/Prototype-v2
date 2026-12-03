@@ -543,7 +543,12 @@ while ( have_posts() ) :
 							sprintf(
 								/* translators: %s: list of cities */
 								larkline_get_text( 'property.labels.more_title', __( 'Other homes in %s', 'larkline-estates' ) ),
-								larkline_service_areas( $agent->ID, ', ' )
+								larkline_service_areas(
+									$agent->ID,
+									', ',
+									/* translators: joins the last two city names in a sentence, as in "Cypress, La Palma and Buena Park". */
+									_x( 'and', 'city list conjunction', 'larkline-estates' )
+								)
 							)
 						);
 						?>

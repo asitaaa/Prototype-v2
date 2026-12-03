@@ -504,7 +504,12 @@ $larkline_posts = get_posts( array( 'posts_per_page' => 3 ) );
 				'field' => 'home.streets.' . ( $larkline_index + 1 ),
 				'image' => isset( $larkline_street_images[ $larkline_index ] ) ? $larkline_street_images[ $larkline_index ] : 0,
 				'agent' => $larkline_agent->ID,
-				'title' => larkline_service_areas( $larkline_agent->ID, ' & ' ),
+				'title' => larkline_service_areas(
+					$larkline_agent->ID,
+					', ',
+					/* translators: joins the last two city names in a heading, as in "Cypress, La Palma & Buena Park". */
+					_x( '&', 'city list conjunction', 'larkline-estates' )
+				),
 				'text'  => (string) larkline_meta( $larkline_agent->ID, 'area_note' ),
 				'enter' => 3 === $larkline_index ? 'left' : '',
 				'label' => larkline_service_areas( $larkline_agent->ID, ', ' ),

@@ -376,7 +376,7 @@ if ( is_wp_error( $larkline_areas ) ) {
 				'home.valuation.done_title',
 				array(
 					'label'   => __( 'Form: thank you heading', 'larkline-estates' ),
-					'default' => __( 'Thanks, we have got it', 'larkline-estates' ),
+					'default' => __( "Thanks, we've got it", 'larkline-estates' ),
 				)
 			);
 			?>
@@ -387,7 +387,7 @@ if ( is_wp_error( $larkline_areas ) ) {
 			array(
 				'label'   => __( 'Form: thank you text', 'larkline-estates' ),
 				'class'   => 'pcl-body-m pcl-body-on-light',
-				'default' => __( 'Your request goes straight to the agent for your area, who will call you to set up a visit.', 'larkline-estates' ),
+				'default' => __( 'Your request goes straight to the agent for your area, who will call you to set up a visit. Dana checks that every request gets an answer.', 'larkline-estates' ),
 			)
 		);
 

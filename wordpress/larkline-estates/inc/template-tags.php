@@ -174,11 +174,17 @@ function larkline_home_price( $home_id ) {
 /**
  * The cities a home or agent covers, from the service area taxonomy.
  *
+ * With no conjunction the names are joined by $sep alone, which suits a bare
+ * list like "Cypress, La Palma, Buena Park". Pass a conjunction and the last
+ * two are joined by it instead, the way the office says them out loud:
+ * "Cypress, La Palma & Buena Park".
+ *
  * @param int    $post_id Post ID.
- * @param string $sep     Separator.
+ * @param string $sep     Separator between names.
+ * @param string $last    Word or symbol joining the last two names, or ''.
  * @return string
  */
-function larkline_service_areas( $post_id, $sep = ', ' ) {
+function larkline_service_areas( $post_id, $sep = ', ', $last = '' ) {
 	if ( ! taxonomy_exists( 'larkline_area' ) ) {
 		return '';
 	}
@@ -198,7 +204,17 @@ function larkline_service_areas( $post_id, $sep = ', ' ) {
 		}
 	);
 
-	return implode( $sep, wp_list_pluck( $terms, 'name' ) );
+	$names = wp_list_pluck( $terms, 'name' );
+
+	if ( '' === $last || count( $names ) < 2 ) {
+		return implode( $sep, $names );
+	}
+
+	// Two names take the conjunction on its own; three or more keep the
+	// separator up to the last pair.
+	$tail = array_pop( $names );
+
+	return implode( $sep, $names ) . ' ' . $last . ' ' . $tail;
 }
 
 /**
