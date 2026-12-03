@@ -1588,8 +1588,8 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
   .room-spot__inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contact-bar { display: grid; }
   .has-contact-bar { padding-bottom: var(--pcl-size-96); }
-  .has-contact-bar .to-top { bottom: var(--pcl-size-96); }
-  /* The contact bar is taller than size-96, so the pill clears it by a step more. */
+  /* The contact bar is taller than size-96, so both corner buttons clear it by a step more. */
+  .has-contact-bar .to-top { bottom: var(--pcl-size-128); }
   .has-contact-bar .calc { bottom: var(--pcl-size-128); }
   .calc { left: var(--pcl-size-16); right: var(--pcl-size-16); bottom: var(--pcl-size-16); }
   .calc-panel { width: 100%; max-width: none; }
