@@ -36,6 +36,7 @@ Written a test note to see if the sync works.
 | 12 | Log out to a sign-in screen that matches the site | Done | `2bb88e6`, and Novamira group `55fd6c7f543b5e6fd62e9f97bdaef347` for the site side | [The sign-in screen](https://asita3.sg-host.com/wp-login.php) &mdash; the Larkline logo, the brand colours and the site's own font. Logging out lands there. |
 | 13 | The live site and the GitHub Pages prototype are not synced | Done | `b0dbd7c`, and Novamira group `643ea6213e413790763568fa0566fda8` for the site side | The streets headings on [the homepage](https://asita3.sg-host.com/) &mdash; "Cypress, La Palma &amp; Buena Park", not "Cypress &amp; La Palma &amp; Buena Park". GitHub Pages was already serving the current commit, so the drift was all on the WordPress side. |
 | 14 | An agent clicks their photo in the strip to update their own info, with a profile picture from their own computer | Done | `d2c9b00`, and Novamira group `26f02d99fedc49d02dc2489569a6ef2a` for the site side | Sign in as the agent and click the photo at the top left &rarr; [My profile](https://asita3.sg-host.com/my-profile/). Eleven fields and a file picker for the photo. One real save was **not** exercised over HTTP &mdash; see the follow-ups. |
+| 15 | Role should be office-only, moved to read-only | Done | `db54c26`, and Novamira group `4a1010f505502bef7d71d161d12ec4b6` for the site side | [My profile](https://asita3.sg-host.com/my-profile/) as the agent &mdash; the job title is now text under "Set by the office", not a field. Ten fields are editable, one is not, and the save loop walks only the editable ten, so a crafted form cannot write it either. |
 
 Statuses are **Open**, **Doing**, **Done**, **Blocked** and **Won't**. Blocked
 always names what it is waiting on. Won't stays in the table rather than
@@ -90,11 +91,6 @@ menus never appear in the repository at all.
   remove)", ID 188, and attachment ID 189. They were used to exercise the
   upload as my own account rather than as somebody else's. Daniel Reyes was
   left untouched.
-
-- **An agent can change their own job title.** `role`, as in "Senior agent", is
-  one of the eleven fields on the profile page. If that belongs to the office,
-  say so and it moves down to the read-only section beside the login and the
-  cities.
 
 - **The prototype's virtual tour still covers four rooms of thirteen.** Its
   floor plan has all thirteen and the live listing has a photo for each, but
