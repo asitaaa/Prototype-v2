@@ -28,6 +28,12 @@ $larkline_name = $larkline_agent ? get_the_title( $larkline_agent ) : $larkline_
 $larkline_role = $larkline_agent ? larkline_meta( $larkline_agent->ID, 'role' ) : '';
 $larkline_desk = larkline_has_dashboard() && larkline_dashboard_user_may_use( $larkline_me->ID );
 
+// Only an agent has a profile of their own to edit; the office edits
+// agents in WordPress, so their photo is not a link to anything.
+$larkline_profile = ( $larkline_desk && $larkline_agent )
+	? larkline_dashboard_link( 'profile' )
+	: '';
+
 // Initials rather than a Gravatar: no request leaves the site for a photo.
 $larkline_initials = '';
 
@@ -41,6 +47,20 @@ foreach ( preg_split( '/\s+/', trim( (string) $larkline_name ) ) as $larkline_wo
 
 	<div class="account-strip__who pcl-flex-row pcl-flex-align-center pcl-gap-12">
 		<?php
+		/*
+		 * The photo is the way to your own details. Only an agent gets the
+		 * link: the office has no agent record of its own, so for the people
+		 * who use Dev mode the picture is still a plain managed region with
+		 * nothing wrapped around it.
+		 */
+		if ( '' !== $larkline_profile ) {
+			printf(
+				'<a class="account-strip__me" href="%s" title="%s">',
+				esc_url( $larkline_profile ),
+				esc_attr__( 'Edit my profile', 'larkline-estates' )
+			);
+		}
+
 		if ( $larkline_agent && has_post_thumbnail( $larkline_agent->ID ) ) {
 			larkline_region_open(
 				'wordpress',
@@ -62,6 +82,14 @@ foreach ( preg_split( '/\s+/', trim( (string) $larkline_name ) ) as $larkline_wo
 			printf(
 				'<span class="account-strip__initials avatar-s" aria-hidden="true">%s</span>',
 				esc_html( $larkline_initials )
+			);
+		}
+
+		if ( '' !== $larkline_profile ) {
+			// The picture itself has no alt text, so the link says where it goes.
+			printf(
+				'<span class="visually-hidden">%s</span></a>',
+				esc_html__( 'Edit my profile', 'larkline-estates' )
 			);
 		}
 		?>

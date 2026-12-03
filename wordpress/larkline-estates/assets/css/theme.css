@@ -441,6 +441,18 @@ a:hover .icon-arrow, button:hover .icon-arrow { transform: translateX(var(--pcl-
   font-family: var(--pcl-heading-font);
   font-size: var(--pcl-body-size-s);
 }
+/* The photo in the strip is the way in to your own details. */
+.account-strip__me {
+  display: block;
+  border-radius: var(--pcl-radius-full);
+  line-height: 0;
+}
+.account-strip__me:focus-visible {
+  outline: 2px solid var(--pcl-primary-brand-1);
+  outline-offset: 2px;
+}
+.account-strip__me:hover .avatar-s,
+.account-strip__me:hover .account-strip__initials { opacity: 0.85; }
 .account-strip__name { color: var(--pcl-primary-light-1); font-weight: var(--pcl-strong-weight); }
 .account-strip__role { color: var(--pcl-primary-light-3); }
 .account-strip__link, .account-strip__out {
@@ -996,6 +1008,26 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
   padding-top: var(--pcl-size-24);
   border-top: 1px solid var(--pcl-primary-light-3);
 }
+
+/* An agent's own profile: the photo they have now, beside the picker for a
+   new one. The file input keeps the form's own border so it does not look
+   like a stray piece of browser furniture. */
+.profile-photo { align-items: flex-start; }
+.profile-photo__now {
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background-color: var(--pcl-primary-light-2);
+  border: 1px solid var(--pcl-primary-light-3);
+  text-align: center;
+  padding: var(--pcl-size-8);
+}
+.profile-photo__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.profile-photo__pick { flex: 1 1 16rem; min-width: 0; }
+.profile-photo__drop { color: var(--pcl-primary-dark-3); }
+.form-input[type="file"] { padding: var(--pcl-size-8); cursor: pointer; }
 
 /* The detail rows: one room each. */
 .delete-link { color: var(--pcl-primary-dark-3); }

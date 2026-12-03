@@ -3,9 +3,9 @@
  * Larkline agent dashboard.
  *
  * The logged-in side of the site: an agent signs in, sees the properties that
- * are theirs, and edits one on a header and detail screen. This snippet owns
- * who may do what and the saving. The theme owns the two page templates and
- * how they look.
+ * are theirs, edits one on a header and detail screen, and keeps their own
+ * profile up to date. This snippet owns who may do what and the saving. The
+ * theme owns the three page templates and how they look.
  *
  * Who may do it is the larkline_manage_own_properties capability, held by the
  * "Larkline agent" role this snippet registers and by the office's own roles.
@@ -27,6 +27,7 @@ function larkline_dashboard_slugs() {
 	return array(
 		'dashboard' => 'my-properties',
 		'editor'    => 'edit-property',
+		'profile'   => 'my-profile',
 	);
 }
 
@@ -658,6 +659,163 @@ add_action(
 					: array( 'problem' => 'delete' )
 			)
 		);
+		exit;
+	}
+);
+
+/**
+ * Which of an agent's own fields they may change about themselves.
+ *
+ * Everything on larkline_agent_field_list() except the ones the office owns.
+ * Nothing here can change who the account is or what it may do: the login
+ * link and the force-reset flag are not fields, and this never reads them.
+ *
+ * @return string[]
+ */
+function larkline_profile_editable_fields() {
+	if ( ! function_exists( 'larkline_agent_field_list' ) ) {
+		return array();
+	}
+
+	$keys = array_keys( larkline_agent_field_list() );
+
+	/**
+	 * Filters the fields an agent may edit on their own profile.
+	 *
+	 * @param string[] $keys Field keys.
+	 */
+	return (array) apply_filters( 'larkline_profile_editable_fields', $keys );
+}
+
+/**
+ * The picture kinds a profile photo may be.
+ *
+ * @return string[]
+ */
+function larkline_profile_photo_types() {
+	return array( 'image/jpeg', 'image/png', 'image/webp', 'image/gif' );
+}
+
+/**
+ * An agent updating their own profile.
+ *
+ * The agent record is found from the signed-in account, never from the form,
+ * so there is no id to tamper with: an agent can only ever reach their own
+ * row. The office's own accounts have no agent record of their own, so they
+ * are told to use the WordPress screen instead of being given someone else's.
+ */
+add_action(
+	'admin_post_larkline_save_profile',
+	function () {
+		$user_id = get_current_user_id();
+
+		if ( ! $user_id || ! larkline_dashboard_user_may_use( $user_id ) ) {
+			wp_die( esc_html__( 'You cannot edit a profile with this account.', 'larkline' ), '', array( 'response' => 403 ) );
+		}
+
+		check_admin_referer( 'larkline_profile_save', 'larkline_profile_nonce' );
+
+		$agent = larkline_dashboard_agent_for_user( $user_id );
+
+		if ( ! $agent ) {
+			wp_die( esc_html__( 'This account has no agent profile of its own.', 'larkline' ), '', array( 'response' => 403 ) );
+		}
+
+		$agent_id = (int) $agent->ID;
+		$name     = isset( $_POST['post_title'] ) ? sanitize_text_field( wp_unslash( $_POST['post_title'] ) ) : '';
+
+		if ( '' === $name ) {
+			wp_safe_redirect( larkline_dashboard_url( 'profile', array( 'problem' => 'name' ) ) );
+			exit;
+		}
+
+		// The name only. The status, the author and the slug are left alone, so
+		// editing a profile never takes an agent off the site.
+		wp_update_post(
+			array(
+				'ID'         => $agent_id,
+				'post_title' => $name,
+			)
+		);
+
+		if ( function_exists( 'larkline_agent_field_list' ) && function_exists( 'larkline_agent_sanitizer' ) ) {
+			$fields   = larkline_agent_field_list();
+			$editable = larkline_profile_editable_fields();
+
+			foreach ( $editable as $key ) {
+				if ( ! isset( $fields[ $key ] ) ) {
+					continue;
+				}
+
+				$input = '_larkline_' . $key;
+
+				if ( ! isset( $_POST[ $input ] ) ) {
+					continue;
+				}
+
+				$clean = call_user_func(
+					larkline_agent_sanitizer( $fields[ $key ]['input'] ),
+					wp_unslash( $_POST[ $input ] )
+				);
+
+				update_post_meta( $agent_id, $input, $clean );
+			}
+		}
+
+		// Taking the photo off is asked for on its own, so a save that uploads
+		// nothing never clears a photo by accident.
+		if ( ! empty( $_POST['larkline_photo_remove'] ) ) {
+			delete_post_thumbnail( $agent_id );
+		}
+
+		$upload = isset( $_FILES['larkline_photo'] ) ? $_FILES['larkline_photo'] : null;
+		$chosen = $upload && ! empty( $upload['name'] ) && empty( $upload['error'] );
+
+		if ( $upload && ! empty( $upload['name'] ) && ! empty( $upload['error'] ) ) {
+			// The browser sent a file the server would not take, almost always
+			// because it is bigger than the PHP limit.
+			wp_safe_redirect( larkline_dashboard_url( 'profile', array( 'problem' => 'photo_size' ) ) );
+			exit;
+		}
+
+		if ( $chosen ) {
+			if ( ! user_can( $user_id, 'upload_files' ) ) {
+				wp_safe_redirect( larkline_dashboard_url( 'profile', array( 'problem' => 'photo_perm' ) ) );
+				exit;
+			}
+
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			require_once ABSPATH . 'wp-admin/includes/media.php';
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+
+			// What the file actually is, not what it is called.
+			$checked = wp_check_filetype_and_ext( $upload['tmp_name'], $upload['name'] );
+			$type    = ! empty( $checked['type'] ) ? $checked['type'] : '';
+
+			if ( ! in_array( $type, larkline_profile_photo_types(), true ) ) {
+				wp_safe_redirect( larkline_dashboard_url( 'profile', array( 'problem' => 'photo_type' ) ) );
+				exit;
+			}
+
+			$attachment_id = media_handle_upload(
+				'larkline_photo',
+				$agent_id,
+				array(),
+				array( 'test_form' => false )
+			);
+
+			if ( is_wp_error( $attachment_id ) ) {
+				wp_safe_redirect( larkline_dashboard_url( 'profile', array( 'problem' => 'photo' ) ) );
+				exit;
+			}
+
+			set_post_thumbnail( $agent_id, $attachment_id );
+
+			// Their name is the alt text, because that is what the picture is of.
+			update_post_meta( $attachment_id, '_wp_attachment_image_alt', $name );
+		}
+
+		wp_safe_redirect( larkline_dashboard_url( 'profile', array( 'saved' => 1 ) ) );
 		exit;
 	}
 );

@@ -145,11 +145,21 @@ function larkline_form_field( $home_id, $key, $field ) {
 				break;
 
 			default:
+				// tel, email and url get the input type that matches, so a
+				// phone brings up a keypad and a browser can check an address.
+				$types = array(
+					'tel'   => 'tel',
+					'email' => 'email',
+					'url'   => 'url',
+				);
+
 				printf(
-					'<input class="form-input" type="text" id="%1$s" name="%2$s" value="%3$s">',
+					'<input class="form-input" type="%1$s" id="%2$s" name="%3$s" value="%4$s"%5$s>',
+					esc_attr( isset( $types[ $field['input'] ] ) ? $types[ $field['input'] ] : 'text' ),
 					esc_attr( $id ),
 					esc_attr( $name ),
-					esc_attr( $value )
+					esc_attr( $value ),
+					isset( $field['placeholder'] ) ? ' placeholder="' . esc_attr( $field['placeholder'] ) . '"' : ''
 				);
 		}
 		?>
