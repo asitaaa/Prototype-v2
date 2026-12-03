@@ -92,6 +92,25 @@ function larkline_home_agent( $home_id ) {
 }
 
 /**
+ * The properties this agent is the listing agent for.
+ *
+ * The relation is stored once, on the property. The Homes snippet owns the
+ * reverse read, so the theme asks it and stays quiet when that snippet is
+ * switched off.
+ *
+ * @param int   $agent_id Agent post ID.
+ * @param array $args     limit, exclude.
+ * @return WP_Post[]
+ */
+function larkline_agent_listings( $agent_id, $args = array() ) {
+	if ( ! function_exists( 'larkline_agent_homes' ) ) {
+		return array();
+	}
+
+	return larkline_agent_homes( $agent_id, $args );
+}
+
+/**
  * The listing status of a home, as a label and the badge class that goes with it.
  *
  * @param int $home_id Home post ID.

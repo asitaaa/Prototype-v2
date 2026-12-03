@@ -784,6 +784,8 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
   grid-template-columns: repeat(4, minmax(0, 1fr));
   list-style: none;
 }
+.agent-link { color: inherit; text-decoration: none; }
+.agent-link:hover { color: var(--pcl-primary-brand-2); }
 .agent-photo img { filter: grayscale(1); transition: filter var(--speed-medium) var(--ease), transform var(--speed-slow) var(--ease); }
 .agent-card:hover .agent-photo img, .agent-card:focus-within .agent-photo img { filter: grayscale(0); }
 .contact-list { list-style: none; }
@@ -897,6 +899,22 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
   grid-template-columns: repeat(4, minmax(0, 1fr));
   list-style: none;
 }
+.particulars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.particulars dd { font-weight: var(--pcl-strong-weight); }
+
+/* ---------- One agent ---------- */
+.agent-header {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  align-items: center;
+}
+.agent-portrait { align-self: start; }
+.agent-facts { display: grid; grid-template-columns: minmax(0, 1fr); }
+.agent-facts dd { font-weight: var(--pcl-strong-weight); }
+
 .feature-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1215,6 +1233,8 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
   .hero-grid { grid-template-columns: minmax(0, 1fr); }
   .hero-quote { justify-self: start; }
   .split-grid, .about-grid, .property-layout { grid-template-columns: minmax(0, 1fr); }
+  .agent-header { grid-template-columns: minmax(0, 1fr); }
+  .agent-portrait { max-width: 20rem; }
   .agent-panel { position: static; }
   .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1299,6 +1319,7 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
   .gallery > li:first-child { grid-row: auto; }
   .gallery .photo-frame { aspect-ratio: 4 / 3; }
   .key-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .particulars { grid-template-columns: minmax(0, 1fr); }
   .contact-bar { display: grid; }
   .has-contact-bar { padding-bottom: var(--pcl-size-96); }
   .has-contact-bar .to-top { bottom: var(--pcl-size-96); }

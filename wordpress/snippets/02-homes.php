@@ -63,7 +63,7 @@ add_action(
 					'single'            => true,
 					'default'           => '',
 					'show_in_rest'      => false,
-					'sanitize_callback' => 'multiline' === $field['input'] ? 'sanitize_textarea_field' : 'sanitize_text_field',
+					'sanitize_callback' => larkline_home_sanitizer( $field['input'] ),
 					'auth_callback'     => function () {
 						return current_user_can( 'edit_posts' );
 					},
@@ -75,26 +75,262 @@ add_action(
 );
 
 /**
- * The fields a listing has. One list, used by the box and by the saving.
+ * Which sanitiser cleans a value of this kind.
+ *
+ * @param string $input Input kind.
+ * @return string Callable name.
+ */
+function larkline_home_sanitizer( $input ) {
+	$map = array(
+		'multiline' => 'sanitize_textarea_field',
+		'url'       => 'esc_url_raw',
+	);
+
+	return isset( $map[ $input ] ) ? $map[ $input ] : 'sanitize_text_field';
+}
+
+/**
+ * The fields a listing has. One flat list, used for registering and saving.
+ *
+ * Every key that existed before keeps its meta key, so no saved value is
+ * orphaned and the theme's managed regions keep pointing at the same name
+ * attributes.
  */
 function larkline_home_field_list() {
 	return array(
-		'price'           => array( 'label' => 'Asking price (numbers only)', 'input' => 'text' ),
-		'status'          => array( 'label' => 'Status', 'input' => 'select', 'options' => array( 'for-sale' => 'For sale', 'under-contract' => 'Under contract', 'sold' => 'Sold' ) ),
-		'kind'            => array( 'label' => 'Type of home', 'input' => 'text' ),
-		'cross_streets'   => array( 'label' => 'Nearest cross streets', 'input' => 'text' ),
-		'zip'             => array( 'label' => 'ZIP code', 'input' => 'text' ),
-		'beds'            => array( 'label' => 'Bedrooms', 'input' => 'text' ),
-		'baths'           => array( 'label' => 'Bathrooms', 'input' => 'text' ),
-		'sqft'            => array( 'label' => 'Square feet (numbers only)', 'input' => 'text' ),
-		'style'           => array( 'label' => 'Style of home', 'input' => 'text' ),
-		'features'        => array( 'label' => 'Inside and out (one per line)', 'input' => 'multiline' ),
-		'around'          => array( 'label' => 'Around the house (one per line)', 'input' => 'multiline' ),
-		'agent_note'      => array( 'label' => 'What the agent says about this street', 'input' => 'multiline' ),
-		'agent_id'        => array( 'label' => 'Listing agent', 'input' => 'agent' ),
-		'gallery'         => array( 'label' => 'Gallery: attachment IDs, separated by commas', 'input' => 'text' ),
-		'floor_plan'      => array( 'label' => 'Floor plan: attachment ID', 'input' => 'text' ),
-		'floor_plan_note' => array( 'label' => 'Floor plan note', 'input' => 'text' ),
+		'price'           => array(
+			'label' => 'Asking price',
+			'input' => 'number',
+			'help'  => 'Numbers only, in dollars.',
+			'min'   => 0,
+			'step'  => 1000,
+		),
+		'status'          => array(
+			'label' => 'Status',
+			'input' => 'select',
+			'options' => array(
+				'for-sale'       => 'For sale',
+				'under-contract' => 'Under contract',
+				'sold'           => 'Sold',
+			),
+		),
+		'mls'             => array(
+			'label' => 'MLS number',
+			'input' => 'text',
+			'help'  => 'As it reads on the CRMLS sheet.',
+		),
+		'listed'          => array(
+			'label' => 'Listed on',
+			'input' => 'date',
+			'help'  => 'The day it went on the market.',
+		),
+		'street'          => array(
+			'label' => 'Street address',
+			'input' => 'text',
+			'help'  => 'Number and street, without the city.',
+		),
+		'cross_streets'   => array(
+			'label' => 'Nearest cross streets',
+			'input' => 'text',
+		),
+		'zip'             => array(
+			'label' => 'ZIP code',
+			'input' => 'text',
+		),
+		'kind'            => array(
+			'label' => 'Type of home',
+			'input' => 'text',
+			'help'  => 'House, condo, townhome.',
+		),
+		'style'           => array(
+			'label' => 'Style of home',
+			'input' => 'text',
+			'help'  => 'Ranch, Spanish, mid-century.',
+		),
+		'beds'            => array(
+			'label' => 'Bedrooms',
+			'input' => 'number',
+			'min'   => 0,
+			'step'  => 1,
+		),
+		'baths'           => array(
+			'label' => 'Bathrooms',
+			'input' => 'number',
+			'help'  => 'Halves are fine, such as 2.5.',
+			'min'   => 0,
+			'step'  => 0.5,
+		),
+		'sqft'            => array(
+			'label' => 'Living space',
+			'input' => 'number',
+			'help'  => 'Square feet, numbers only.',
+			'min'   => 0,
+			'step'  => 1,
+		),
+		'lot_sqft'        => array(
+			'label' => 'Lot size',
+			'input' => 'number',
+			'help'  => 'Square feet, numbers only.',
+			'min'   => 0,
+			'step'  => 1,
+		),
+		'year_built'      => array(
+			'label' => 'Year built',
+			'input' => 'number',
+			'min'   => 1800,
+			'max'   => 2100,
+			'step'  => 1,
+		),
+		'stories'         => array(
+			'label' => 'Stories',
+			'input' => 'number',
+			'min'   => 0,
+			'step'  => 1,
+		),
+		'garage'          => array(
+			'label' => 'Parking',
+			'input' => 'text',
+			'help'  => 'For example: two-car garage, plus a driveway.',
+		),
+		'hoa'             => array(
+			'label' => 'HOA dues',
+			'input' => 'number',
+			'help'  => 'Dollars a month. Leave empty when there is no association.',
+			'min'   => 0,
+			'step'  => 1,
+		),
+		'taxes'           => array(
+			'label' => 'Property tax',
+			'input' => 'number',
+			'help'  => 'Dollars a year.',
+			'min'   => 0,
+			'step'  => 1,
+		),
+		'open_house'      => array(
+			'label' => 'Next open house',
+			'input' => 'text',
+			'help'  => 'For example: Saturday 1 to 4. Empty when none is planned.',
+		),
+		'features'        => array(
+			'label' => 'Inside and out (one per line)',
+			'input' => 'multiline',
+		),
+		'around'          => array(
+			'label' => 'Around the house (one per line)',
+			'input' => 'multiline',
+		),
+		'agent_note'      => array(
+			'label' => 'What the agent says about this street',
+			'input' => 'multiline',
+		),
+		'agent_id'        => array(
+			'label' => 'Listing agent',
+			'input' => 'agent',
+			'help'  => 'One agent per listing. Their own screen lists everything that points at them.',
+		),
+		'gallery'         => array(
+			'label' => 'Gallery: attachment IDs, separated by commas',
+			'input' => 'text',
+			'help'  => 'Still a plain list of IDs; a picker is the next job on this screen.',
+		),
+		'floor_plan'      => array(
+			'label' => 'Floor plan',
+			'input' => 'image',
+			'help'  => 'The drawing the room hotspots sit on.',
+		),
+		'floor_plan_note' => array(
+			'label' => 'Floor plan note',
+			'input' => 'text',
+		),
+	);
+}
+
+/**
+ * How the listing screen is laid out: sections, then rows, then the fields in
+ * each row. Short values get narrow columns, long ones get the width they
+ * need, and the order follows what an editor fills in first.
+ */
+function larkline_home_field_groups() {
+	return array(
+		array(
+			'title' => 'The listing',
+			'rows'  => array(
+				array(
+					'cols'   => 4,
+					'fields' => array( 'price', 'status', 'mls', 'listed' ),
+				),
+			),
+		),
+		array(
+			'title' => 'Where it is',
+			'rows'  => array(
+				array(
+					'cols'   => 3,
+					'fields' => array( 'street', 'cross_streets', 'zip' ),
+				),
+			),
+		),
+		array(
+			'title' => 'The house',
+			'rows'  => array(
+				array(
+					'cols'   => 4,
+					'fields' => array( 'kind', 'style', 'beds', 'baths' ),
+				),
+				array(
+					'cols'   => 4,
+					'fields' => array( 'sqft', 'lot_sqft', 'year_built', 'stories' ),
+				),
+				array(
+					'cols'   => 2,
+					'fields' => array( 'garage', 'open_house' ),
+				),
+			),
+		),
+		array(
+			'title' => 'What it costs to hold',
+			'rows'  => array(
+				array(
+					'cols'   => 2,
+					'fields' => array( 'hoa', 'taxes' ),
+				),
+			),
+		),
+		array(
+			'title' => 'In their own words',
+			'rows'  => array(
+				array(
+					'cols'   => 2,
+					'fields' => array( 'features', 'around' ),
+				),
+				array(
+					'cols'   => 1,
+					'fields' => array( 'agent_note' ),
+				),
+			),
+		),
+		array(
+			'title' => 'The agent',
+			'rows'  => array(
+				array(
+					'cols'   => 2,
+					'fields' => array( 'agent_id' ),
+				),
+			),
+		),
+		array(
+			'title' => 'Photos and plan',
+			'rows'  => array(
+				array(
+					'cols'   => 1,
+					'fields' => array( 'gallery' ),
+				),
+				array(
+					'cols'   => 2,
+					'fields' => array( 'floor_plan', 'floor_plan_note' ),
+				),
+			),
+		),
 	);
 }
 
@@ -183,43 +419,85 @@ add_action(
 			'normal',
 			'high'
 		);
+	},
+	1
+);
+
+/**
+ * Keep the listing box directly under the content editor, above the boxes of
+ * any other plugin, even when a user has dragged it somewhere else.
+ */
+add_filter(
+	'get_user_option_meta-box-order_larkline_home',
+	function ( $order ) {
+		if ( ! is_array( $order ) ) {
+			return $order;
+		}
+
+		$normal = isset( $order['normal'] ) ? array_filter( explode( ',', $order['normal'] ) ) : array();
+		$normal = array_values( array_diff( $normal, array( 'larkline-home-details' ) ) );
+
+		$order['normal'] = implode( ',', array_merge( array( 'larkline-home-details' ), $normal ) );
+
+		return $order;
 	}
 );
 
 /**
- * The box that edits a listing's fields.
+ * The agents an editor can pick as the listing agent.
  *
- * @param WP_Post $post Current listing.
+ * @return WP_Post[]
  */
-function larkline_home_meta_box( $post ) {
-	wp_nonce_field( 'larkline_home_save', 'larkline_home_nonce' );
+function larkline_home_agent_choices() {
+	if ( ! post_type_exists( 'larkline_agent' ) ) {
+		return array();
+	}
 
-	$agents = post_type_exists( 'larkline_agent' )
-		? get_posts(
-			array(
-				'post_type'      => 'larkline_agent',
-				'posts_per_page' => 50,
-				'orderby'        => 'title',
-				'order'          => 'ASC',
-			)
+	return get_posts(
+		array(
+			'post_type'      => 'larkline_agent',
+			'posts_per_page' => 100,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
 		)
-		: array();
+	);
+}
 
-	echo '<table class="form-table"><tbody>';
+/**
+ * One field on the listing screen.
+ *
+ * @param int    $post_id Listing post ID.
+ * @param string $key     Field key.
+ * @param array  $field   Field definition.
+ */
+function larkline_home_field( $post_id, $key, $field ) {
+	$name  = '_larkline_' . $key;
+	$value = get_post_meta( $post_id, $name, true );
+	$help  = isset( $field['help'] ) ? $field['help'] : '';
+	$block = in_array( $field['input'], array( 'multiline', 'image' ), true );
 
-	foreach ( larkline_home_field_list() as $key => $field ) {
-		$name  = '_larkline_' . $key;
-		$value = get_post_meta( $post->ID, $name, true );
+	printf( '<span class="larkline-field%s">', $block ? ' larkline-field--block' : '' );
 
-		echo '<tr><th scope="row"><label for="' . esc_attr( $name ) . '">' . esc_html( $field['label'] ) . '</label></th><td>';
+	printf(
+		'<label class="larkline-field__label" for="%1$s">%2$s</label>',
+		esc_attr( $name ),
+		esc_html( $field['label'] )
+	);
 
-		if ( 'multiline' === $field['input'] ) {
+	if ( '' !== $help ) {
+		printf( '<span class="larkline-field__help">%s</span>', esc_html( $help ) );
+	}
+
+	switch ( $field['input'] ) {
+		case 'multiline':
 			printf(
-				'<textarea id="%1$s" name="%1$s" rows="5" class="large-text">%2$s</textarea>',
+				'<textarea id="%1$s" name="%1$s" rows="5">%2$s</textarea>',
 				esc_attr( $name ),
 				esc_textarea( $value )
 			);
-		} elseif ( 'select' === $field['input'] ) {
+			break;
+
+		case 'select':
 			printf( '<select id="%1$s" name="%1$s">', esc_attr( $name ) );
 			foreach ( $field['options'] as $option_value => $option_label ) {
 				printf(
@@ -230,10 +508,12 @@ function larkline_home_meta_box( $post ) {
 				);
 			}
 			echo '</select>';
-		} elseif ( 'agent' === $field['input'] ) {
+			break;
+
+		case 'agent':
 			printf( '<select id="%1$s" name="%1$s">', esc_attr( $name ) );
 			echo '<option value="">No agent yet</option>';
-			foreach ( $agents as $agent ) {
+			foreach ( larkline_home_agent_choices() as $agent ) {
 				printf(
 					'<option value="%1$d"%2$s>%3$s</option>',
 					(int) $agent->ID,
@@ -242,18 +522,96 @@ function larkline_home_meta_box( $post ) {
 				);
 			}
 			echo '</select>';
-		} else {
+			break;
+
+		case 'image':
+			$attachment = (int) $value;
+			$thumb      = $attachment ? wp_get_attachment_image( $attachment, 'thumbnail' ) : '';
+
+			echo '<span class="larkline-media">';
 			printf(
-				'<input type="text" id="%1$s" name="%1$s" value="%2$s" class="regular-text">',
+				'<span class="larkline-thumb">%s</span>',
+				$thumb ? wp_kses_post( $thumb ) : esc_html( 'No image' )
+			);
+			printf(
+				'<button type="button" class="larkline-icon-btn" data-media-choose data-title="%1$s" data-button="%2$s" aria-label="%1$s"><svg viewBox="0 0 20 20"><path d="M3 4h14v12H3V4zm1.5 1.5v7l3-3 2.5 2.5L13 9l1.5 1.5v-5h-10zM7 7.75a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg></button>',
+				esc_attr__( 'Choose image', 'larkline' ),
+				esc_attr__( 'Use image', 'larkline' )
+			);
+			printf(
+				'<button type="button" class="larkline-icon-btn" data-media-remove aria-label="%s"><svg viewBox="0 0 20 20"><path d="M5.3 4.2l10.5 10.5-1.1 1.1L4.2 5.3z"/><path d="M15.8 5.3L5.3 15.8l-1.1-1.1L14.7 4.2z"/></svg></button>',
+				esc_attr__( 'Remove image', 'larkline' )
+			);
+			printf(
+				'<input type="hidden" id="%1$s" data-field="image" name="%1$s" value="%2$s">',
+				esc_attr( $name ),
+				esc_attr( $attachment ? $attachment : '' )
+			);
+			echo '</span>';
+			break;
+
+		case 'number':
+			printf(
+				'<input type="number" id="%1$s" name="%1$s" value="%2$s"%3$s%4$s%5$s inputmode="decimal">',
+				esc_attr( $name ),
+				esc_attr( $value ),
+				isset( $field['min'] ) ? ' min="' . esc_attr( $field['min'] ) . '"' : '',
+				isset( $field['max'] ) ? ' max="' . esc_attr( $field['max'] ) . '"' : '',
+				isset( $field['step'] ) ? ' step="' . esc_attr( $field['step'] ) . '"' : ''
+			);
+			break;
+
+		case 'date':
+			printf(
+				'<input type="date" id="%1$s" name="%1$s" value="%2$s">',
 				esc_attr( $name ),
 				esc_attr( $value )
 			);
-		}
+			break;
 
-		echo '</td></tr>';
+		default:
+			printf(
+				'<input type="text" id="%1$s" name="%1$s" value="%2$s">',
+				esc_attr( $name ),
+				esc_attr( $value )
+			);
 	}
 
-	echo '</tbody></table>';
+	echo '</span>';
+}
+
+/**
+ * The box that edits a listing's fields.
+ *
+ * @param WP_Post $post Current listing.
+ */
+function larkline_home_meta_box( $post ) {
+	wp_nonce_field( 'larkline_home_save', 'larkline_home_nonce' );
+
+	$fields = larkline_home_field_list();
+
+	echo '<div class="larkline-fields">';
+
+	foreach ( larkline_home_field_groups() as $group ) {
+		echo '<section class="larkline-section">';
+		printf( '<h2 class="larkline-section__title">%s</h2>', esc_html( $group['title'] ) );
+
+		foreach ( $group['rows'] as $row ) {
+			printf( '<div class="larkline-row" style="--larkline-cols:%d">', (int) $row['cols'] );
+
+			foreach ( $row['fields'] as $key ) {
+				if ( isset( $fields[ $key ] ) ) {
+					larkline_home_field( $post->ID, $key, $fields[ $key ] );
+				}
+			}
+
+			echo '</div>';
+		}
+
+		echo '</section>';
+	}
+
+	echo '</div>';
 
 	larkline_home_rooms_field( $post );
 }
@@ -387,6 +745,10 @@ add_action(
 			return;
 		}
 
+		if ( wp_is_post_revision( $post_id ) ) {
+			return;
+		}
+
 		if ( ! isset( $_POST['larkline_home_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['larkline_home_nonce'] ), 'larkline_home_save' ) ) {
 			return;
 		}
@@ -402,9 +764,7 @@ add_action(
 				continue;
 			}
 
-			$value = 'multiline' === $field['input']
-				? sanitize_textarea_field( wp_unslash( $_POST[ $name ] ) )
-				: sanitize_text_field( wp_unslash( $_POST[ $name ] ) );
+			$value = call_user_func( larkline_home_sanitizer( $field['input'] ), wp_unslash( $_POST[ $name ] ) );
 
 			update_post_meta( $post_id, $name, $value );
 		}

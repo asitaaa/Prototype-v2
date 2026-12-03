@@ -39,7 +39,7 @@ $line     = trim( $role . ( $role && $area ? ' · ' : '' ) . $area );
 
 	<div class="pcl-flex-column pcl-gap-4">
 		<?php larkline_region_open( 'wordpress', $edit, 'title', __( 'Agent name', 'larkline-estates' ) ); ?>
-		<h3 class="pcl-title-5 pcl-heading-on-light"><?php echo esc_html( get_the_title( $agent_id ) ); ?></h3>
+		<h3 class="pcl-title-5 pcl-heading-on-light"><a class="agent-link" href="<?php echo esc_url( (string) get_permalink( $agent_id ) ); ?>"><?php echo esc_html( get_the_title( $agent_id ) ); ?></a></h3>
 		<?php
 		larkline_region_close();
 

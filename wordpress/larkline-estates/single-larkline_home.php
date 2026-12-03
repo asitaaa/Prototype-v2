@@ -38,6 +38,16 @@ while ( have_posts() ) :
 	$plan_id   = (int) larkline_meta( $home_id, 'floor_plan', 0 );
 	$plan_note = larkline_meta( $home_id, 'floor_plan_note' );
 	$gallery   = array_filter( array_map( 'absint', explode( ',', (string) larkline_meta( $home_id, 'gallery' ) ) ) );
+	$street    = larkline_meta( $home_id, 'street' );
+	$mls       = larkline_meta( $home_id, 'mls' );
+	$listed    = larkline_meta( $home_id, 'listed' );
+	$lot       = larkline_meta( $home_id, 'lot_sqft' );
+	$built     = larkline_meta( $home_id, 'year_built' );
+	$stories   = larkline_meta( $home_id, 'stories' );
+	$garage    = larkline_meta( $home_id, 'garage' );
+	$hoa       = larkline_meta( $home_id, 'hoa' );
+	$taxes     = larkline_meta( $home_id, 'taxes' );
+	$open_house = larkline_meta( $home_id, 'open_house' );
 	$agent     = larkline_home_agent( $home_id );
 	$whatsapp  = $agent ? larkline_meta( $agent->ID, 'whatsapp' ) : '';
 	$phone     = $agent ? larkline_meta( $agent->ID, 'phone' ) : '';
@@ -177,6 +187,66 @@ while ( have_posts() ) :
 							the_content();
 							larkline_region_close();
 							?>
+						</div>
+					<?php endif; ?>
+
+					<?php
+					$larkline_details = array(
+						array( $street, 'property.details.street', __( 'Address', 'larkline-estates' ), 'name:_larkline_street' ),
+						array( $built, 'property.details.built', __( 'Year built', 'larkline-estates' ), 'name:_larkline_year_built' ),
+						array( $lot ? number_format_i18n( (float) $lot ) . ' ' . larkline_get_text( 'property.details.sqft_unit', __( 'sq ft', 'larkline-estates' ) ) : '', 'property.details.lot', __( 'Lot size', 'larkline-estates' ), 'name:_larkline_lot_sqft' ),
+						array( $stories, 'property.details.stories', __( 'Stories', 'larkline-estates' ), 'name:_larkline_stories' ),
+						array( $garage, 'property.details.garage', __( 'Parking', 'larkline-estates' ), 'name:_larkline_garage' ),
+						array( '' !== (string) $hoa ? '$' . number_format_i18n( (float) $hoa ) . ' ' . larkline_get_text( 'property.details.per_month', __( 'a month', 'larkline-estates' ) ) : '', 'property.details.hoa', __( 'HOA dues', 'larkline-estates' ), 'name:_larkline_hoa' ),
+						array( '' !== (string) $taxes ? '$' . number_format_i18n( (float) $taxes ) . ' ' . larkline_get_text( 'property.details.per_year', __( 'a year', 'larkline-estates' ) ) : '', 'property.details.taxes', __( 'Property tax', 'larkline-estates' ), 'name:_larkline_taxes' ),
+						array( $open_house, 'property.details.open_house', __( 'Next open house', 'larkline-estates' ), 'name:_larkline_open_house' ),
+						array( $mls, 'property.details.mls', __( 'MLS number', 'larkline-estates' ), 'name:_larkline_mls' ),
+						array( $listed ? date_i18n( get_option( 'date_format' ), strtotime( (string) $listed ) ) : '', 'property.details.listed', __( 'Listed on', 'larkline-estates' ), 'name:_larkline_listed' ),
+					);
+
+					$larkline_details = array_values(
+						array_filter(
+							$larkline_details,
+							function ( $row ) {
+								return '' !== (string) $row[0];
+							}
+						)
+					);
+
+					if ( $larkline_details ) :
+						?>
+						<div class="pcl-flex-column pcl-gap-20">
+							<h2 class="pcl-title-5 pcl-heading-on-light">
+								<?php
+								larkline_text(
+									'property.labels.details',
+									array(
+										'label'   => __( 'Property: details heading', 'larkline-estates' ),
+										'default' => __( 'The particulars', 'larkline-estates' ),
+									)
+								);
+								?>
+							</h2>
+							<dl class="particulars pcl-gap-20 pcl-body-m pcl-body-on-light">
+								<?php foreach ( $larkline_details as $larkline_detail ) : ?>
+									<div class="particulars__row pcl-flex-column pcl-gap-4">
+										<dt class="pcl-body-s pcl-detail-on-light">
+											<?php
+											larkline_text(
+												$larkline_detail[1],
+												array(
+													'label'   => __( 'Property detail label', 'larkline-estates' ),
+													'default' => $larkline_detail[2],
+												)
+											);
+											?>
+										</dt>
+										<?php larkline_region_open( 'wordpress', $edit, $larkline_detail[3], __( 'Listing detail', 'larkline-estates' ) ); ?>
+										<dd class="pcl-body-m pcl-heading-on-light"><?php echo esc_html( $larkline_detail[0] ); ?></dd>
+										<?php larkline_region_close(); ?>
+									</div>
+								<?php endforeach; ?>
+							</dl>
 						</div>
 					<?php endif; ?>
 
@@ -384,7 +454,11 @@ while ( have_posts() ) :
 								</p>
 								<?php
 								larkline_region_open( 'wordpress', larkline_edit_url( $agent->ID ), 'title', __( 'Agent name', 'larkline-estates' ) );
-								printf( '<h2 id="agent-title" class="pcl-title-5 pcl-heading-on-light">%s</h2>', esc_html( get_the_title( $agent ) ) );
+								printf(
+									'<h2 id="agent-title" class="pcl-title-5 pcl-heading-on-light"><a class="agent-link" href="%1$s">%2$s</a></h2>',
+									esc_url( (string) get_permalink( $agent->ID ) ),
+									esc_html( get_the_title( $agent ) )
+								);
 								larkline_region_close();
 								?>
 							</div>
@@ -440,13 +514,11 @@ while ( have_posts() ) :
 		</section>
 
 		<?php
-		$larkline_more = $agent ? get_posts(
+		$larkline_more = $agent ? larkline_agent_listings(
+			$agent->ID,
 			array(
-				'post_type'      => 'larkline_home',
-				'posts_per_page' => 3,
-				'post__not_in'   => array( $home_id ),
-				'meta_key'       => '_larkline_agent_id',
-				'meta_value'     => $agent->ID,
+				'limit'   => 3,
+				'exclude' => array( $home_id ),
 			)
 		) : array();
 
@@ -546,7 +618,7 @@ while ( have_posts() ) :
 		<dialog class="tour-dialog" id="tour-dialog" closedby="any" aria-labelledby="tour-title">
 			<div class="tour-head pcl-flex-row pcl-flex-align-center pcl-flex-justify-between pcl-gap-16">
 				<div class="pcl-flex-column pcl-gap-4">
-					<h1 id="tour-title" class="pcl-title-6 pcl-heading-on-light">
+					<h2 id="tour-title" class="pcl-title-6 pcl-heading-on-light">
 						<?php
 						larkline_text(
 							'property.labels.virtual_tour_heading',
@@ -556,7 +628,7 @@ while ( have_posts() ) :
 							)
 						);
 						?>
-					</h1>
+					</h2>
 					<p class="pcl-body-s pcl-detail-on-light">
 						<?php
 						echo esc_html( get_the_title() ) . ' &#183; ';

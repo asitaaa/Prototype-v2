@@ -21,7 +21,7 @@ add_action(
 			return;
 		}
 
-		wp_register_style( 'larkline-fields', false, array(), '1.0.0' );
+		wp_register_style( 'larkline-fields', false, array(), '1.1.0' );
 		wp_enqueue_style( 'larkline-fields' );
 		wp_add_inline_style( 'larkline-fields', larkline_fields_admin_css() );
 	}
@@ -149,12 +149,30 @@ function larkline_fields_admin_css() {
 .larkline-icon-btn svg { width: var(--larkline-icon); height: var(--larkline-icon); fill: currentColor; }
 .larkline-icon-btn[disabled] { opacity: 0.4; cursor: default; }
 
+/* Related items shown from the other side of a relation: read-only rows. */
+.larkline-related { display: flex; flex-direction: column; gap: 8px; margin: 0; list-style: none; }
+.larkline-related__row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	gap: 12px;
+	align-items: center;
+	min-height: var(--larkline-input-height);
+	padding: 6px 12px;
+	background: #fff;
+	border: 1px solid var(--larkline-line);
+	border-radius: var(--larkline-radius);
+}
+.larkline-related__title { font-size: 13px; font-weight: 600; text-decoration: none; }
+.larkline-related__meta { font-size: 12px; color: var(--larkline-muted); }
+.larkline-related__view { font-size: 12px; }
+
 .larkline-empty { font-size: 13px; color: var(--larkline-muted); }
 .larkline-undo { font-size: 13px; color: var(--larkline-muted); }
 .larkline-undo[hidden] { display: none; }
 
 @media (max-width: 782px) {
 	.larkline-row { grid-template-columns: minmax(0, 1fr); }
+	.larkline-related__row { grid-template-columns: minmax(0, 1fr) auto; }
 	.larkline-repeater__row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "handle media" "field field" "actions actions"; }
 	.larkline-room-fields { grid-template-columns: minmax(0, 1fr); }
 	.larkline-spot__inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
