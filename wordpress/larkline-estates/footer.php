@@ -176,6 +176,8 @@ $larkline_in_stack = ! empty( $args['in_stack'] );
 </div><?php // closes the sticky stack the homepage opened ?>
 <?php endif; ?>
 
+<?php get_template_part( 'template-parts/mortgage-calculator' ); ?>
+
 <button class="to-top" type="button" data-to-top data-visible="false">
 	<?php larkline_icon( 'top' ); ?>
 	<span class="visually-hidden"><?php esc_html_e( 'Back to top', 'larkline-estates' ); ?></span>

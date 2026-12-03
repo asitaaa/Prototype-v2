@@ -335,4 +335,88 @@
 			if (!plan.contains(e.relatedTarget)) paint(pinned);
 		});
 	})();
+
+	/* ---------- Mortgage calculator: the corner pill and the menu link open
+	   the same floating panel, close returns it to the pill ---------- */
+	(function () {
+		var calc = document.querySelector("[data-calc]");
+		if (!calc) return;
+
+		var pill = calc.querySelector("[data-calc-open]");
+		var panel = calc.querySelector(".calc-panel");
+		var amount = calc.querySelector("[data-calc-amount]");
+		var loanOut = calc.querySelector("[data-calc-loan]");
+		var termOut = calc.querySelector("[data-calc-term]");
+		var price = calc.querySelector("[data-calc-price]");
+		var down = calc.querySelector("[data-calc-down]");
+		var rate = calc.querySelector("[data-calc-rate]");
+		var years = calc.querySelector("[data-calc-years]");
+		var navToggle = document.getElementById("nav-toggle");
+		var money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+		function num(el, fallback) {
+			var value = parseFloat(el.value);
+			return isFinite(value) && value >= 0 ? value : fallback;
+		}
+
+		/* The standard amortising payment. A 0% rate has no interest term to
+		   divide by, so it is the loan spread evenly over the months.
+		   Only numbers are written from here: every word a visitor reads is in
+		   the HTML, where it can be edited and translated. */
+		function update() {
+			var total = num(price, 0);
+			var deposit = Math.min(num(down, 0), total);
+			var loan = total - deposit;
+			var months = Math.max(Math.round(num(years, 30)), 1) * 12;
+			var monthlyRate = num(rate, 0) / 100 / 12;
+			var payment = monthlyRate > 0
+				? loan * monthlyRate / (1 - Math.pow(1 + monthlyRate, -months))
+				: loan / months;
+
+			amount.textContent = money.format(payment);
+			loanOut.textContent = money.format(loan);
+			termOut.textContent = months;
+		}
+
+		function setOpen(open) {
+			calc.setAttribute("data-open", open ? "true" : "false");
+			pill.setAttribute("aria-expanded", open ? "true" : "false");
+		}
+
+		function open() {
+			setOpen(true);
+			if (navToggle) navToggle.checked = false;
+			price.focus();
+			price.select();
+		}
+
+		function close() {
+			setOpen(false);
+			pill.focus();
+		}
+
+		pill.addEventListener("click", open);
+		calc.querySelector("[data-calc-close]").addEventListener("click", close);
+
+		[price, down, rate, years].forEach(function (input) {
+			input.addEventListener("input", update);
+		});
+
+		/* Any link to the panel opens it instead of jumping to it. The menu item
+		   in the header is one of these, so WordPress keeps owning its label. */
+		document.querySelectorAll("a[href$='#mortgage-calculator']").forEach(function (link) {
+			link.addEventListener("click", function (event) {
+				event.preventDefault();
+				open();
+			});
+		});
+
+		panel.addEventListener("keydown", function (event) {
+			if (event.key === "Escape") { event.stopPropagation(); close(); }
+		});
+
+		update();
+		calc.setAttribute("data-ready", "true");
+		if (window.location.hash === "#mortgage-calculator") setOpen(true);
+	})();
 })();

@@ -1367,6 +1367,100 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
 .to-top:hover .icon { transform: translateY(calc(var(--pcl-size-4) * -1)); }
 .to-top .icon { transition: transform var(--speed-fast) var(--ease); }
 
+/* ---------- Mortgage calculator (floats on every screen) ----------
+   Closed it is a pill in the bottom-left corner, clear of back-to-top on the
+   right. The pill and the menu link open the same panel, so a page never has
+   two calculators. */
+.calc {
+  /* Shown only once the script has it working: there is nothing to add up without JS. */
+  display: none;
+  position: fixed;
+  left: var(--pcl-size-24);
+  bottom: var(--pcl-size-24);
+  z-index: 46;
+}
+.calc[data-ready="true"] { display: block; }
+
+.calc-launch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pcl-size-8);
+  height: var(--pcl-size-48);
+  padding: var(--pcl-size-0) var(--pcl-size-20);
+  font-family: var(--pcl-body-font);
+  font-size: var(--pcl-body-size-s);
+  font-weight: var(--pcl-strong-weight);
+  color: var(--pcl-primary-light-1);
+  background-color: var(--overlay-dark-mid);
+  backdrop-filter: blur(var(--pcl-size-8));
+  -webkit-backdrop-filter: blur(var(--pcl-size-8));
+  border-width: var(--border-width);
+  border-style: solid;
+  border-color: var(--tint-light-1);
+  border-radius: var(--pcl-radius-full);
+  cursor: pointer;
+  transition: background-color var(--speed-fast) var(--ease), border-color var(--speed-fast) var(--ease);
+}
+.calc-launch:hover { background-color: var(--pcl-primary-brand-1); border-color: var(--pcl-primary-brand-1); }
+.calc[data-open="true"] .calc-launch { display: none; }
+
+.calc-panel {
+  display: none;
+  width: min(23rem, calc(100vw - var(--pcl-size-48)));
+  max-height: calc(100dvh - var(--pcl-size-96));
+  overflow-y: auto;
+  /* Keeps a scroll gesture inside the panel from scrolling the page behind it. */
+  overscroll-behavior: contain;
+  padding: var(--pcl-size-24);
+  background-color: var(--pcl-primary-light-1);
+  border-width: var(--border-width);
+  border-style: solid;
+  border-color: var(--pcl-primary-light-3);
+  border-radius: var(--pcl-radius-l);
+  box-shadow: 0 var(--pcl-size-20) var(--pcl-size-48) var(--shadow-tint-l);
+}
+.calc[data-open="true"] .calc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pcl-size-20);
+  animation: rise var(--speed-fast) var(--ease) both;
+}
+
+.calc-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--pcl-size-40);
+  height: var(--pcl-size-40);
+  color: var(--pcl-primary-dark-2);
+  background: none;
+  border-width: var(--border-width);
+  border-style: solid;
+  border-color: var(--pcl-primary-light-3);
+  border-radius: var(--pcl-radius-full);
+  cursor: pointer;
+  transition: background-color var(--speed-fast) var(--ease), color var(--speed-fast) var(--ease);
+}
+.calc-close:hover { color: var(--pcl-primary-dark-1); background-color: var(--pcl-primary-light-2); }
+
+.calc-result {
+  padding: var(--pcl-size-16);
+  background-color: var(--pcl-primary-light-2);
+  border-radius: var(--pcl-radius-m);
+}
+.calc-amount {
+  font-family: var(--pcl-heading-font);
+  font-weight: var(--pcl-heading-weight);
+  font-size: var(--pcl-title-size-5);
+  line-height: 120%;
+  color: var(--pcl-primary-dark-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calc[data-open="true"] .calc-panel { animation: none; }
+}
+
+
 /* ---------- Motion ---------- */
 @keyframes rise {
   from { opacity: 0; transform: translateY(var(--pcl-size-24)); }
@@ -1495,6 +1589,10 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
   .contact-bar { display: grid; }
   .has-contact-bar { padding-bottom: var(--pcl-size-96); }
   .has-contact-bar .to-top { bottom: var(--pcl-size-96); }
+  /* The contact bar is taller than size-96, so the pill clears it by a step more. */
+  .has-contact-bar .calc { bottom: var(--pcl-size-128); }
+  .calc { left: var(--pcl-size-16); right: var(--pcl-size-16); bottom: var(--pcl-size-16); }
+  .calc-panel { width: 100%; max-width: none; }
   .feature-list { grid-template-columns: minmax(0, 1fr); }
 }
 

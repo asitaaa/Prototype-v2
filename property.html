@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2.6">
+  <link rel="stylesheet" href="styles.css?v=2.7">
 </head>
 <body class="has-contact-bar">
 
@@ -20,6 +20,7 @@
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-tour" viewBox="0 0 24 24"><path d="M3.5 7.3c5.7-1.4 11.3-1.4 17 0v9.4c-5.7 1.4-11.3 1.4-17 0V7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6.8 14.2l2.7-2.7 2.3 2.3 1.9-1.9 2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5.5" y="3.5" width="13" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 7.5h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M9 12h0M12 12h0M15 12h0M9 16h0M12 16h0M15 16h0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -38,6 +39,7 @@
       <li><a class="nav-link" href="index.html#homes">Homes for sale</a></li>
       <li><a class="nav-link" href="index.html#streets">Our streets</a></li>
       <li><a class="nav-link" href="index.html#team">Team</a></li>
+      <li><a class="nav-link" href="#mortgage-calculator">Mortgage calculator</a></li>
       <li><a class="nav-link" href="#contact">Contact</a></li>
     </ul>
     <a class="btn-solid" href="index.html#valuation">Free valuation</a>
@@ -618,5 +620,146 @@ var larklineRooms = {
 
 })();
 </script>
+<!-- Mortgage calculator: floats on every screen, closes back to its pill -->
+<div class="calc" data-calc data-open="false">
+  <button class="calc-launch" type="button" data-calc-open aria-expanded="false" aria-controls="mortgage-calculator">
+    <svg class="icon" aria-hidden="true"><use href="#i-calc"/></svg>
+    Mortgage calculator
+  </button>
+
+  <section class="calc-panel" id="mortgage-calculator" aria-labelledby="calc-title">
+    <div class="flex-row flex-align-center flex-justify-between gap-16">
+      <h2 class="title-6 heading-on-light" id="calc-title">Mortgage calculator</h2>
+      <button class="calc-close" type="button" data-calc-close aria-label="Close the mortgage calculator">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+
+    <form class="flex-column gap-16" data-calc-form novalidate>
+      <div class="field-row gap-16">
+        <div class="field-group gap-8">
+          <label class="field-label" for="calc-price">Home price</label>
+          <input class="field" id="calc-price" name="price" type="number" inputmode="numeric" min="0" step="1000" value="850000" data-calc-price>
+        </div>
+        <div class="field-group gap-8">
+          <label class="field-label" for="calc-down">Down payment</label>
+          <input class="field" id="calc-down" name="down" type="number" inputmode="numeric" min="0" step="1000" value="170000" data-calc-down>
+        </div>
+      </div>
+      <div class="field-row gap-16">
+        <div class="field-group gap-8">
+          <label class="field-label" for="calc-rate">Interest rate %</label>
+          <input class="field" id="calc-rate" name="rate" type="number" inputmode="decimal" min="0" max="25" step="0.05" value="6.5" data-calc-rate>
+        </div>
+        <div class="field-group gap-8">
+          <label class="field-label" for="calc-years">Years</label>
+          <input class="field" id="calc-years" name="years" type="number" inputmode="numeric" min="1" max="40" step="1" value="30" data-calc-years>
+        </div>
+      </div>
+    </form>
+
+    <div class="calc-result flex-column gap-8" aria-live="polite">
+      <div class="flex-column gap-4">
+        <p class="body-s detail-on-light">Estimated monthly payment</p>
+        <p class="calc-amount" data-calc-amount></p>
+      </div>
+      <p class="flex-row flex-justify-between gap-16 body-s">
+        <span class="detail-on-light">Loan amount</span>
+        <span class="body-on-light" data-calc-loan></span>
+      </p>
+      <p class="flex-row flex-justify-between gap-16 body-s">
+        <span class="detail-on-light">Number of payments</span>
+        <span class="body-on-light" data-calc-term></span>
+      </p>
+    </div>
+
+    <p class="body-s detail-on-light">An estimate, not a loan offer. Property tax, insurance and HOA dues are not included.</p>
+  </section>
+</div>
+
+<script>
+/* Mortgage calculator: the corner pill and the menu link open the same floating
+   panel; close returns it to the pill. Prototype only: nothing is sent anywhere. */
+(function () {
+  var calc = document.querySelector('[data-calc]');
+  if (!calc) return;
+
+  var pill = calc.querySelector('[data-calc-open]');
+  var panel = calc.querySelector('.calc-panel');
+  var amount = calc.querySelector('[data-calc-amount]');
+  var loanOut = calc.querySelector('[data-calc-loan]');
+  var termOut = calc.querySelector('[data-calc-term]');
+  var inputs = Array.prototype.slice.call(calc.querySelectorAll('.calc-panel input'));
+  var price = calc.querySelector('[data-calc-price]');
+  var down = calc.querySelector('[data-calc-down]');
+  var rate = calc.querySelector('[data-calc-rate]');
+  var years = calc.querySelector('[data-calc-years]');
+  var navToggle = document.getElementById('nav-toggle');
+  var money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+
+  function num(el, fallback) {
+    var value = parseFloat(el.value);
+    return isFinite(value) && value >= 0 ? value : fallback;
+  }
+
+  /* Standard amortising payment. A 0% rate has no interest term to divide by,
+     so it is the loan spread evenly over the months. */
+  function update() {
+    var total = num(price, 0);
+    var deposit = Math.min(num(down, 0), total);
+    var loan = total - deposit;
+    var months = Math.max(Math.round(num(years, 30)), 1) * 12;
+    var monthlyRate = num(rate, 0) / 100 / 12;
+    var payment = monthlyRate > 0
+      ? loan * monthlyRate / (1 - Math.pow(1 + monthlyRate, -months))
+      : loan / months;
+
+    /* Only numbers are written from script: every word a visitor reads is in the
+       HTML, so it can be edited and translated there. */
+    amount.textContent = money.format(payment);
+    loanOut.textContent = money.format(loan);
+    termOut.textContent = months;
+  }
+
+  function setOpen(open) {
+    calc.setAttribute('data-open', open ? 'true' : 'false');
+    pill.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function open() {
+    setOpen(true);
+    if (navToggle) navToggle.checked = false;
+    price.focus();
+    price.select();
+  }
+
+  function close() {
+    setOpen(false);
+    pill.focus();
+  }
+
+  pill.addEventListener('click', open);
+  calc.querySelector('[data-calc-close]').addEventListener('click', close);
+  inputs.forEach(function (input) { input.addEventListener('input', update); });
+
+  /* Any link to the panel opens it instead of jumping to it: the menu item in
+     the header is one of these. */
+  document.querySelectorAll('a[href$="#mortgage-calculator"]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      open();
+    });
+  });
+
+  panel.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') { event.stopPropagation(); close(); }
+  });
+
+  update();
+  calc.setAttribute('data-ready', 'true');
+  if (window.location.hash === '#mortgage-calculator') setOpen(true);
+})();
+</script>
+
 </body>
 </html>
