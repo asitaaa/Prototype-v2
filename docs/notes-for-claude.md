@@ -99,6 +99,17 @@ menus never appear in the repository at all.
   Nair, Marcus Bell and Sofia Lindqvist are edited by the office under Agents
   until someone gives them one, in the Signing in box.
 
+- **The two sites do not have the same pages, and are not meant to.** The
+  prototype on GitHub Pages is two files, `index.html` and `property.html`.
+  Everything else on asita3 &mdash; the listings, the agents, the journal, My
+  properties, the property editor, My profile and the sign-in screen &mdash; is
+  WordPress, and needs PHP, a database and a signed-in session. So
+  `asitaaa.github.io/Prototype-v2/my-profile/` returns 404 and always will:
+  there is no visitor to have a profile and nowhere to upload a photo to. From
+  request 7 onwards the logged-in side was built straight in the theme and was
+  never mocked up in the prototype. When these notes say the two sites are out
+  of step, that means the copy on the two pages they share, not the page list.
+
 - **Three differences between the two sites are deliberate.** The prototype's
   footer says "Prototype v2." and the live one does not; the live valuation
   form has a real error message because it really submits; and the journal
