@@ -400,7 +400,7 @@
 <dialog class="tour-dialog" id="tour-dialog" closedby="any" aria-labelledby="tour-title">
   <div class="tour-head flex-row flex-align-center flex-justify-between gap-16">
     <div class="flex-column gap-4">
-      <h1 id="tour-title" class="title-6 heading-on-light">Virtual tour</h1>
+      <h2 id="tour-title" class="title-6 heading-on-light">Virtual tour</h2>
       <p class="body-s detail-on-light">Orange Avenue Ranch &#183; pick a room to see it</p>
     </div>
     <button class="tour-close" type="button" command="close" commandfor="tour-dialog" data-tour-close aria-label="Close the virtual tour">
@@ -409,14 +409,23 @@
   </div>
 
   <div class="tour-stage" data-tour-stage autofocus tabindex="-1" aria-label="Room photo">
-    <img class="tour-photo" data-tour-photo src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&amp;fit=crop&amp;w=1600&amp;h=900&amp;q=70" alt="The open living room, looking toward the dining area and the patio doors." decoding="async">
+    <img class="tour-photo" data-tour-photo src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&amp;fit=crop&amp;w=1600&amp;h=900&amp;q=70" alt="Primary bedroom, furnished" decoding="async">
   </div>
 
   <div class="tour-foot flex-column gap-12">
     <ul class="tour-stops flex-row flex-wrap gap-8">
-          <li><button class="tour-stop" type="button" data-tour-stop="living" data-active="true">Living room</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="primary-bedroom" data-active="true">Primary bedroom</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="primary-bath">Primary bath</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="closet">Closet</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="bedroom-2">Bedroom 2</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="bedroom-3">Bedroom 3</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="bath-2">Bath 2</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="laundry">Laundry</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="entry">Entry</button></li>
           <li><button class="tour-stop" type="button" data-tour-stop="kitchen">Kitchen</button></li>
-          <li><button class="tour-stop" type="button" data-tour-stop="primary-bedroom">Primary bedroom</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="dining">Dining</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="living">Living room</button></li>
+          <li><button class="tour-stop" type="button" data-tour-stop="garage">Two-car garage</button></li>
           <li><button class="tour-stop" type="button" data-tour-stop="patio">Patio</button></li>
     </ul>
     <p class="body-s detail-on-light">Placeholder room photos for the prototype. The seller's own photos go here.</p>
@@ -458,7 +467,30 @@ document.querySelectorAll('.nav-panel a').forEach(function (a) {
   update();
 })();
 
+/* The rooms of this house: photo, name and what to say about it. The floor
+   plan and the virtual tour both read this one table, so a room is described
+   in a single place and the two can never fall out of step. Each adds its own
+   size to the photo, because the plan preview and the tour window do not want
+   the same one. */
+var larklineRoomBase = 'https://images.unsplash.com/';
+var larklineRooms = {
+  'primary-bedroom': ['photo-1505693416388-ac5ce068fe85', 'Primary bedroom', 'A king bed with room to walk both sides, two nightstands and a bench at the foot.'],
+  'primary-bath':    ['photo-1552321554-5fefe8c9ef14', 'Primary bath', 'Double vanity along the long wall, tub under the window, shower behind the door.'],
+  'closet':          ['photo-1558997519-83ea9252edf8', 'Closet', 'Hanging on both sides with a shelf above, or a single wardrobe if you keep it simple.'],
+  'bedroom-2':       ['photo-1522771739844-6a9f6d5f14af', 'Bedroom 2', 'Queen bed, a dresser opposite and a reading chair in the corner by the window.'],
+  'bedroom-3':       ['photo-1600494603989-9650cf6ddd3d', 'Bedroom 3', 'Twelve by twelve takes a double bed, or a desk and shelves if you work from home.'],
+  'bath-2':          ['photo-1584622650111-993a426fbf0a', 'Bath 2', 'Tub and shower combination, single vanity, linen storage on the hall side.'],
+  'laundry':         ['photo-1626806787461-102c1bfaaea1', 'Laundry', 'Side by side washer and dryer with a counter over them and shelves above.'],
+  'entry':           ['photo-1556228453-efd6c1ff04f6', 'Entry', 'Bench and hooks by the front door, with the living room opening up to the right.'],
+  'kitchen':         ['photo-1556912173-3bb406ef7e77', 'Kitchen', 'Counters down both long walls, range on the outside wall, sink under the window.'],
+  'dining':          ['photo-1617806118233-18e1de247200', 'Dining', 'A table for eight sits comfortably, with the patio doors just behind it.'],
+  'living':          ['photo-1560448204-e02f11c3d0e2', 'Living room', 'Twenty-two feet across takes a full sofa, two chairs and a walkway behind them.'],
+  'garage':          ['photo-1605276374104-dee2a0ed3cd6', 'Two-car garage', 'Two cars with workbench depth left over along the back wall.'],
+  'patio':           ['photo-1600573472550-8090b5e0745e', 'Patio', 'Covered dining off the kitchen, with the rest of the yard beyond it.']
+};
+
 /* Floor plan: hover (or tap, or focus) a room to preview it furnished. */
+
 (function () {
   var plan = document.querySelector('[data-plan]');
   if (!plan) return;
@@ -468,23 +500,9 @@ document.querySelectorAll('.nav-panel a').forEach(function (a) {
   var textEl = plan.querySelector('[data-plan-text]');
   if (!img || !titleEl || !textEl) return;
 
-  var BASE = 'https://images.unsplash.com/';
+  var BASE = larklineRoomBase;
   var SIZE = '?auto=format&fit=crop&w=900&q=75';
-  var rooms = {
-    'primary-bedroom': ['photo-1505693416388-ac5ce068fe85', 'Primary bedroom', 'A king bed with room to walk both sides, two nightstands and a bench at the foot.'],
-    'primary-bath':    ['photo-1552321554-5fefe8c9ef14', 'Primary bath', 'Double vanity along the long wall, tub under the window, shower behind the door.'],
-    'closet':          ['photo-1558997519-83ea9252edf8', 'Closet', 'Hanging on both sides with a shelf above, or a single wardrobe if you keep it simple.'],
-    'bedroom-2':       ['photo-1522771739844-6a9f6d5f14af', 'Bedroom 2', 'Queen bed, a dresser opposite and a reading chair in the corner by the window.'],
-    'bedroom-3':       ['photo-1600494603989-9650cf6ddd3d', 'Bedroom 3', 'Twelve by twelve takes a double bed, or a desk and shelves if you work from home.'],
-    'bath-2':          ['photo-1584622650111-993a426fbf0a', 'Bath 2', 'Tub and shower combination, single vanity, linen storage on the hall side.'],
-    'laundry':         ['photo-1626806787461-102c1bfaaea1', 'Laundry', 'Side by side washer and dryer with a counter over them and shelves above.'],
-    'entry':           ['photo-1556228453-efd6c1ff04f6', 'Entry', 'Bench and hooks by the front door, with the living room opening up to the right.'],
-    'kitchen':         ['photo-1556912173-3bb406ef7e77', 'Kitchen', 'Counters down both long walls, range on the outside wall, sink under the window.'],
-    'dining':          ['photo-1617806118233-18e1de247200', 'Dining', 'A table for eight sits comfortably, with the patio doors just behind it.'],
-    'living':          ['photo-1560448204-e02f11c3d0e2', 'Living room', 'Twenty-two feet across takes a full sofa, two chairs and a walkway behind them.'],
-    'garage':          ['photo-1605276374104-dee2a0ed3cd6', 'Two-car garage', 'Two cars with workbench depth left over along the back wall.'],
-    'patio':           ['photo-1600573472550-8090b5e0745e', 'Patio', 'Covered dining off the kitchen, with the rest of the yard beyond it.']
-  };
+  var rooms = larklineRooms;
   var base = {
     src: img.getAttribute('src'),
     alt: img.getAttribute('alt'),
@@ -583,33 +601,18 @@ document.querySelectorAll('.nav-panel a').forEach(function (a) {
     dialog.addEventListener('pointerup', function (e) { if (pressedOutside && outside(e)) dialog.close(); });
   }
 
-  var stops = {
-    "living": {
-      "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&h=900&q=70",
-      "alt": "The open living room, looking toward the dining area and the patio doors."
-    },
-    "kitchen": {
-      "src": "https://images.unsplash.com/photo-1556912173-3bb406ef7e77?auto=format&fit=crop&w=1600&h=900&q=70",
-      "alt": "The kitchen, counters and island facing the dining end of the room."
-    },
-    "primary-bedroom": {
-      "src": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&h=900&q=70",
-      "alt": "The primary bedroom, windows on the street side and the door to its own bath."
-    },
-    "patio": {
-      "src": "https://images.unsplash.com/photo-1600573472550-8090b5e0745e?auto=format&fit=crop&w=1600&h=900&q=70",
-      "alt": "The back patio, looking across the yard to the house."
-    }
-  };
+  /* The same room table the floor plan uses. The tour window wants a larger
+     photo than the plan preview, so only the size differs. */
+  var SIZE = '?auto=format&fit=crop&w=1600&h=900&q=70';
 
   dialog.querySelectorAll('[data-tour-stop]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var stop = stops[btn.getAttribute('data-tour-stop')];
-      if (!stop || !photo) return;
+      var room = larklineRooms[btn.getAttribute('data-tour-stop')];
+      if (!room || !photo) return;
       dialog.querySelectorAll('[data-tour-stop]').forEach(function (b) { b.removeAttribute('data-active'); });
       btn.setAttribute('data-active', 'true');
-      photo.src = stop.src;
-      photo.alt = stop.alt;
+      photo.src = larklineRoomBase + room[0] + SIZE;
+      photo.alt = room[1] + ', furnished';
     });
   });
 
