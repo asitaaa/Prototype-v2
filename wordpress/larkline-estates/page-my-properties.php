@@ -107,15 +107,7 @@ $larkline_may   = $larkline_ready && larkline_dashboard_user_may_use( $larkline_
 		elseif ( ! $larkline_may ) :
 			?>
 			<p class="pcl-body-m pcl-body-on-light narrow">
-				<?php
-				larkline_text(
-					'dashboard.no_access',
-					array(
-						'label'   => __( 'Dashboard: no access', 'larkline-estates' ),
-						'default' => __( 'This account is signed in, but it is not linked to an agent yet. Ask the office to connect your login to your agent profile and this page will fill up.', 'larkline-estates' ),
-					)
-				);
-				?>
+				<?php larkline_dashboard_blocked_text( larkline_dashboard_why_blocked( $larkline_user ) ); ?>
 			</p>
 			<?php
 		else :

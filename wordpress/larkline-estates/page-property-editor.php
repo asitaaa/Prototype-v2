@@ -72,15 +72,7 @@ if ( $larkline_id && ( ! $larkline_home || 'larkline_home' !== $larkline_home->p
 		if ( ! $larkline_ready || ! $larkline_may ) :
 			?>
 			<p class="pcl-body-m pcl-body-on-light narrow">
-				<?php
-				larkline_text(
-					'editor.no_access',
-					array(
-						'label'   => __( 'Editor: no access', 'larkline-estates' ),
-						'default' => __( 'This account cannot edit properties. Ask the office to connect your login to your agent profile.', 'larkline-estates' ),
-					)
-				);
-				?>
+				<?php larkline_dashboard_blocked_text( larkline_dashboard_why_blocked( $larkline_user ) ); ?>
 			</p>
 			<?php
 		elseif ( ! $larkline_owns ) :

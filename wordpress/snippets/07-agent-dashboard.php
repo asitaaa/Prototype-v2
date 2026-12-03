@@ -217,6 +217,36 @@ function larkline_dashboard_user_may_use( $user_id ) {
 }
 
 /**
+ * Why this person cannot use the dashboard, so a page can say which of the
+ * two things is actually wrong instead of guessing.
+ *
+ * 'capability' means the account does not hold the capability, usually
+ * because its role is not Larkline agent. 'link' means the role is right but
+ * no agent record points at the account. An empty string means they may use
+ * it.
+ *
+ * @param int $user_id WordPress user ID.
+ * @return string '', 'signed_out', 'capability' or 'link'.
+ */
+function larkline_dashboard_blocked_reason( $user_id ) {
+	$user_id = (int) $user_id;
+
+	if ( ! $user_id ) {
+		return 'signed_out';
+	}
+
+	if ( ! user_can( $user_id, larkline_dashboard_capability() ) ) {
+		return 'capability';
+	}
+
+	if ( user_can( $user_id, 'edit_others_posts' ) ) {
+		return '';
+	}
+
+	return larkline_dashboard_agent_for_user( $user_id ) ? '' : 'link';
+}
+
+/**
  * Is this person an agent who belongs on the front end only?
  *
  * True for someone holding the dashboard capability who has no business in

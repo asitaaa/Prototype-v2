@@ -37,6 +37,47 @@ function larkline_dashboard_link( $which, $args = array() ) {
 }
 
 /**
+ * Why the person looking at a dashboard page cannot use it.
+ *
+ * @param int $user_id WordPress user ID.
+ * @return string '', 'signed_out', 'capability' or 'link'.
+ */
+function larkline_dashboard_why_blocked( $user_id ) {
+	if ( ! function_exists( 'larkline_dashboard_blocked_reason' ) ) {
+		return 'capability';
+	}
+
+	return larkline_dashboard_blocked_reason( $user_id );
+}
+
+/**
+ * The sentence that explains it, said accurately for each cause.
+ *
+ * @param string $reason From larkline_dashboard_why_blocked().
+ */
+function larkline_dashboard_blocked_text( $reason ) {
+	if ( 'link' === $reason ) {
+		larkline_text(
+			'dashboard.no_link',
+			array(
+				'label'   => __( 'Dashboard: no agent linked', 'larkline-estates' ),
+				'default' => __( 'This account has the right role, but no agent profile points at it yet. Ask the office to open your agent profile and choose your login under Signing in.', 'larkline-estates' ),
+			)
+		);
+
+		return;
+	}
+
+	larkline_text(
+		'dashboard.no_role',
+		array(
+			'label'   => __( 'Dashboard: wrong role', 'larkline-estates' ),
+			'default' => __( 'This account is signed in, but it does not have the Larkline agent role, so it cannot manage properties. Ask the office to change its role in WordPress under Users.', 'larkline-estates' ),
+		)
+	);
+}
+
+/**
  * One field on the property form.
  *
  * @param int    $home_id Property post ID, or 0 for a new one.
