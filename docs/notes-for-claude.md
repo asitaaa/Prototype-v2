@@ -34,6 +34,8 @@ Written a test note to see if the sync works.
 | 10 | An agent never sees wp-admin, and can put a property in the trash | Done | `065e75b`, and Novamira group `10a98d421280956c2045b7b089f40d45` for the site side | As an agent, typing a wp-admin address lands on My properties instead. Delete on any row asks first, then trashes. |
 | 11 | A strip across the top for whoever is signed in | Done | `02ef68b`, and Novamira group `e94b03d66517d3f74ecac245749c2645` for the site side | Any page while signed in &mdash; photo, name, My properties and Log out. Signed out there is no strip at all. |
 | 12 | Log out to a sign-in screen that matches the site | Done | `2bb88e6`, and Novamira group `55fd6c7f543b5e6fd62e9f97bdaef347` for the site side | [The sign-in screen](https://asita3.sg-host.com/wp-login.php) &mdash; the Larkline logo, the brand colours and the site's own font. Logging out lands there. |
+| 13 | The live site and the GitHub Pages prototype are not synced | Done | `b0dbd7c`, and Novamira group `643ea6213e413790763568fa0566fda8` for the site side | The streets headings on [the homepage](https://asita3.sg-host.com/) &mdash; "Cypress, La Palma &amp; Buena Park", not "Cypress &amp; La Palma &amp; Buena Park". GitHub Pages was already serving the current commit, so the drift was all on the WordPress side. |
+| 14 | An agent clicks their photo in the strip to update their own info, with a profile picture from their own computer | Done | `d2c9b00`, and Novamira group `26f02d99fedc49d02dc2489569a6ef2a` for the site side | Sign in as the agent and click the photo at the top left &rarr; [My profile](https://asita3.sg-host.com/my-profile/). Eleven fields and a file picker for the photo. One real save was **not** exercised over HTTP &mdash; see the follow-ups. |
 
 Statuses are **Open**, **Doing**, **Done**, **Blocked** and **Won't**. Blocked
 always names what it is waiting on. Won't stays in the table rather than
@@ -73,3 +75,38 @@ menus never appear in the repository at all.
   at desktop width only, not on a phone.
 - **A test property is in the trash.** "Delete path test (safe to remove)", ID
   183, left there deliberately rather than deleted permanently.
+
+- **Saving the profile has not been exercised over HTTP.** The page, the
+  sign-in guard and the save machinery were all checked: the image type check
+  accepts a real PNG and turns away a text file, the upload becomes the agent's
+  photo with alt text, and all eleven fields round-trip through the same
+  sanitisers the WordPress screen uses. What was not checked is one real form
+  submission as the agent, because creating an agent session needed either the
+  agent's password or user switching and both were refused. To confirm it: sign
+  in as `asitaaa_agent`, click the photo, change a field, attach a picture,
+  save, and look for "Saved." and the new photo in the strip.
+
+- **A test agent and its photo are in the trash.** "Profile test (safe to
+  remove)", ID 188, and attachment ID 189. They were used to exercise the
+  upload as my own account rather than as somebody else's. Daniel Reyes was
+  left untouched.
+
+- **An agent can change their own job title.** `role`, as in "Senior agent", is
+  one of the eleven fields on the profile page. If that belongs to the office,
+  say so and it moves down to the read-only section beside the login and the
+  cities.
+
+- **The prototype's virtual tour still covers four rooms of thirteen.** Its
+  floor plan has all thirteen and the live listing has a photo for each, but
+  the prototype's tour has photos for the living room, kitchen, primary bedroom
+  and patio only. Closing that needs nine more `images.unsplash.com` URLs,
+  which could not be sourced: the IDs stored on the site are Unsplash's short
+  IDs rather than CDN paths, and unsplash.com refuses a direct fetch. Either
+  reuse photos the prototype already has, or point it at the live site's own
+  uploads.
+
+- **Three differences between the two sites are deliberate.** The prototype's
+  footer says "Prototype v2." and the live one does not; the live valuation
+  form has a real error message because it really submits; and the journal
+  cards are ordered by post date on the live site and by hand in the
+  prototype.
