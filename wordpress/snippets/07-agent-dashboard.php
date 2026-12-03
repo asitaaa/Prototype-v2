@@ -217,6 +217,27 @@ function larkline_dashboard_user_may_use( $user_id ) {
 }
 
 /**
+ * Is this person an agent who belongs on the front end only?
+ *
+ * True for someone holding the dashboard capability who has no business in
+ * wp-admin at all. The office keeps edit_posts, so this is never true of an
+ * administrator or an editor, and it is never true of an author or a
+ * contributor, who do not hold the capability.
+ *
+ * @param int $user_id WordPress user ID.
+ * @return bool
+ */
+function larkline_dashboard_is_front_end_only( $user_id ) {
+	$user_id = (int) $user_id;
+
+	if ( ! $user_id ) {
+		return false;
+	}
+
+	return user_can( $user_id, larkline_dashboard_capability() ) && ! user_can( $user_id, 'edit_posts' );
+}
+
+/**
  * Does this person see every property, rather than only their own?
  *
  * @param int $user_id WordPress user ID.
@@ -383,6 +404,64 @@ function larkline_dashboard_header_groups() {
 }
 
 /**
+ * An agent never sees wp-admin.
+ *
+ * The role already removes the menus; this closes the door on typing a
+ * wp-admin address directly. Three scripts in wp-admin are left open because
+ * the front end needs them: the form endpoint the dashboard posts to, the
+ * ajax endpoint the Media Library browses through, and the one the Media
+ * Library uploads to.
+ */
+add_action(
+	'admin_init',
+	function () {
+		if ( wp_doing_ajax() || wp_doing_cron() ) {
+			return;
+		}
+
+		$script = isset( $_SERVER['SCRIPT_NAME'] ) ? basename( sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_NAME'] ) ) ) : '';
+
+		if ( in_array( $script, array( 'admin-post.php', 'admin-ajax.php', 'async-upload.php' ), true ) ) {
+			return;
+		}
+
+		if ( ! larkline_dashboard_is_front_end_only( get_current_user_id() ) ) {
+			return;
+		}
+
+		wp_safe_redirect( larkline_dashboard_url( 'dashboard' ) );
+		exit;
+	},
+	1
+);
+
+/**
+ * No WordPress toolbar across the top of the site for an agent either.
+ */
+add_filter(
+	'show_admin_bar',
+	function ( $show ) {
+		return larkline_dashboard_is_front_end_only( get_current_user_id() ) ? false : $show;
+	}
+);
+
+/**
+ * Signing in takes an agent to their own properties, not to wp-admin.
+ */
+add_filter(
+	'login_redirect',
+	function ( $to, $requested, $user ) {
+		if ( $user instanceof WP_User && larkline_dashboard_is_front_end_only( $user->ID ) ) {
+			return larkline_dashboard_url( 'dashboard' );
+		}
+
+		return $to;
+	},
+	10,
+	3
+);
+
+/**
  * Keep the two logged-in pages out of any page cache, so one agent never sees
  * another agent's dashboard and a form never carries a stale nonce.
  */
@@ -502,6 +581,51 @@ add_action(
 					'property' => $home_id,
 					'saved'    => 1,
 				)
+			)
+		);
+		exit;
+	}
+);
+
+/**
+ * Moving a property to the trash from the dashboard.
+ *
+ * The trash, not a permanent delete: a mistake stays recoverable, and the
+ * office can restore it from WordPress. Only their own properties, and only
+ * from the confirmation screen, which carries the nonce.
+ */
+add_action(
+	'admin_post_larkline_delete_property',
+	function () {
+		$user_id = get_current_user_id();
+
+		if ( ! $user_id || ! larkline_dashboard_user_may_use( $user_id ) ) {
+			wp_die( esc_html__( 'You cannot delete properties with this account.', 'larkline' ), '', array( 'response' => 403 ) );
+		}
+
+		check_admin_referer( 'larkline_property_delete', 'larkline_delete_nonce' );
+
+		$home_id = isset( $_POST['property'] ) ? absint( $_POST['property'] ) : 0;
+
+		if ( ! $home_id || ! larkline_dashboard_may_edit( $user_id, $home_id ) ) {
+			wp_die( esc_html__( 'That property is not yours to delete.', 'larkline' ), '', array( 'response' => 403 ) );
+		}
+
+		$home = get_post( $home_id );
+
+		if ( ! $home || 'larkline_home' !== $home->post_type ) {
+			wp_die( esc_html__( 'That is not a property.', 'larkline' ), '', array( 'response' => 404 ) );
+		}
+
+		$title   = get_the_title( $home_id );
+		$trashed = wp_trash_post( $home_id );
+
+		wp_safe_redirect(
+			larkline_dashboard_url(
+				'dashboard',
+				$trashed
+					? array( 'deleted' => rawurlencode( $title ) )
+					: array( 'problem' => 'delete' )
 			)
 		);
 		exit;

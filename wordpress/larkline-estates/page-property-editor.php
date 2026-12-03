@@ -30,6 +30,7 @@ $larkline_home  = $larkline_id ? get_post( $larkline_id ) : null;
 $larkline_owns  = ! $larkline_id || ( $larkline_may && larkline_dashboard_may_edit( $larkline_user, $larkline_id ) );
 $larkline_saved = isset( $_GET['saved'] );
 $larkline_snag  = isset( $_GET['problem'] ) ? sanitize_key( $_GET['problem'] ) : '';
+$larkline_confirm = isset( $_GET['confirm'] ) && 'delete' === sanitize_key( $_GET['confirm'] );
 
 if ( $larkline_id && ( ! $larkline_home || 'larkline_home' !== $larkline_home->post_type ) ) {
 	$larkline_owns = false;
@@ -145,6 +146,44 @@ if ( $larkline_id && ( ! $larkline_home || 'larkline_home' !== $larkline_home->p
 						</a>
 					<?php endif; ?>
 				</p>
+			<?php endif; ?>
+
+			<?php if ( $larkline_confirm && $larkline_home ) : ?>
+				<div class="form-note form-note--snag pcl-rounded-m pcl-pad-32 pcl-flex-column pcl-gap-16" role="alertdialog" aria-labelledby="confirm-title">
+					<h2 id="confirm-title" class="pcl-title-5 pcl-heading-on-light">
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: %s: name of the property */
+								larkline_get_text( 'editor.delete_title', __( 'Delete %s?', 'larkline-estates' ) ),
+								get_the_title( $larkline_home )
+							)
+						);
+						?>
+					</h2>
+					<p class="pcl-body-m">
+						<?php
+						larkline_text(
+							'editor.delete_explain',
+							array(
+								'label'   => __( 'Editor: delete explanation', 'larkline-estates' ),
+								'default' => __( 'It moves to the WordPress trash, so the office can put it back. It comes off the site straight away.', 'larkline-estates' ),
+							)
+						);
+						?>
+					</p>
+					<form class="pcl-flex-row pcl-flex-wrap pcl-flex-align-center pcl-gap-16" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="larkline_delete_property">
+						<input type="hidden" name="property" value="<?php echo esc_attr( $larkline_home->ID ); ?>">
+						<?php wp_nonce_field( 'larkline_property_delete', 'larkline_delete_nonce' ); ?>
+						<button type="submit" class="pcl-btn-solid">
+							<?php esc_html_e( 'Yes, move it to the trash', 'larkline-estates' ); ?>
+						</button>
+						<a class="pcl-text-link pcl-link-on-light" href="<?php echo esc_url( larkline_dashboard_link( 'editor', array( 'property' => $larkline_home->ID ) ) ); ?>">
+							<?php esc_html_e( 'No, keep it', 'larkline-estates' ); ?>
+						</a>
+					</form>
+				</div>
 			<?php endif; ?>
 
 			<form class="property-form pcl-flex-column pcl-gap-40" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -284,6 +323,11 @@ if ( $larkline_id && ( ! $larkline_home || 'larkline_home' !== $larkline_home->p
 					<a class="pcl-text-link pcl-link-on-light" href="<?php echo esc_url( larkline_dashboard_link( 'dashboard' ) ); ?>">
 						<?php esc_html_e( 'Back to my properties', 'larkline-estates' ); ?>
 					</a>
+					<?php if ( $larkline_home && ! $larkline_confirm ) : ?>
+						<a class="delete-link pcl-text-link pcl-body-s" href="<?php echo esc_url( larkline_dashboard_link( 'editor', array( 'property' => $larkline_home->ID, 'confirm' => 'delete' ) ) ); ?>">
+							<?php esc_html_e( 'Delete this property', 'larkline-estates' ); ?>
+						</a>
+					<?php endif; ?>
 					<?php if ( ! $larkline_home ) : ?>
 						<span class="pcl-body-s pcl-detail-on-light">
 							<?php

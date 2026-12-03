@@ -69,6 +69,34 @@ $larkline_may   = $larkline_ready && larkline_dashboard_user_may_use( $larkline_
 			<?php endif; ?>
 		</div>
 
+		<?php if ( isset( $_GET['deleted'] ) ) : ?>
+			<p class="form-note form-note--good pcl-body-m pcl-rounded-m pcl-pad-20 narrow" role="status">
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: %s: name of the property */
+						larkline_get_text( 'dashboard.deleted', __( '%s is in the trash. The office can put it back from WordPress.', 'larkline-estates' ) ),
+						sanitize_text_field( wp_unslash( $_GET['deleted'] ) )
+					)
+				);
+				?>
+			</p>
+		<?php endif; ?>
+
+		<?php if ( isset( $_GET['problem'] ) && 'delete' === sanitize_key( $_GET['problem'] ) ) : ?>
+			<p class="form-note form-note--snag pcl-body-m pcl-rounded-m pcl-pad-20 narrow" role="alert">
+				<?php
+				larkline_text(
+					'dashboard.delete_failed',
+					array(
+						'label'   => __( 'Dashboard: delete failed', 'larkline-estates' ),
+						'default' => __( 'That property could not be moved to the trash. Nothing has changed.', 'larkline-estates' ),
+					)
+				);
+				?>
+			</p>
+		<?php endif; ?>
+
 		<?php
 		if ( ! $larkline_ready ) :
 			?>
@@ -192,6 +220,9 @@ $larkline_may   = $larkline_ready && larkline_dashboard_user_may_use( $larkline_
 										<?php esc_html_e( 'View', 'larkline-estates' ); ?>
 									</a>
 								<?php endif; ?>
+								<a class="delete-link pcl-text-link" href="<?php echo esc_url( larkline_dashboard_link( 'editor', array( 'property' => $larkline_row->ID, 'confirm' => 'delete' ) ) ); ?>">
+									<?php esc_html_e( 'Delete', 'larkline-estates' ); ?>
+								</a>
 							</span>
 						</li>
 					<?php endforeach; ?>

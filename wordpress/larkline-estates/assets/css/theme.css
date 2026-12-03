@@ -953,6 +953,9 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
 }
 
 /* The detail rows: one room each. */
+.delete-link { color: var(--pcl-primary-dark-3); }
+.delete-link:hover { color: var(--pcl-primary-dark-1); }
+
 .room-rows { list-style: none; }
 .room-row {
   display: grid;
