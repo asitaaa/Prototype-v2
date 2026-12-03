@@ -79,15 +79,13 @@ menus never appear in the repository at all.
 - **A test property is in the trash.** "Delete path test (safe to remove)", ID
   183, left there deliberately rather than deleted permanently.
 
-- **Saving the profile has not been exercised over HTTP.** The page, the
-  sign-in guard and the save machinery were all checked: the image type check
-  accepts a real PNG and turns away a text file, the upload becomes the agent's
-  photo with alt text, and all eleven fields round-trip through the same
-  sanitisers the WordPress screen uses. What was not checked is one real form
-  submission as the agent, because creating an agent session needed either the
-  agent's password or user switching and both were refused. To confirm it: sign
-  in as `asitaaa_agent`, click the photo, change a field, attach a picture,
-  save, and look for "Saved." and the new photo in the strip.
+- **Saving the profile works, confirmed by a real save.** On 3 December 2026 the
+  agent signed in and changed their photo and phone through the form. The
+  attachment belongs to `asitaaa_agent` and its alt text is the agent's name,
+  which is set by the save handler and not by WordPress, so the save really did
+  come through the front-end form. The upload was a 1707x2560 phone portrait and
+  the theme cropped it into its own frame without disturbing the layout. The
+  twelve sizes include the 160x160 the signed-in strip uses.
 
 - **A test agent and its photo are in the trash.** "Profile test (safe to
   remove)", ID 188, and attachment ID 189. They were used to exercise the
