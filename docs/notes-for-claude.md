@@ -147,12 +147,6 @@ menus never appear in the repository at all.
   against the footer rather than the mobile contact bar. Found during the audit,
   not fixed.
 
-- **A throwaway login is left over from testing request 21.** The WordPress user
-  `larkline_pwtest` and the agent record "Password test (safe to remove)", ID 204,
-  which is now a draft. The account has a random password nobody holds and no
-  role at all, so it can do nothing, but it is still listed under Users. Not
-  deleted, because this site's instructions say to ask first. Say the word and
-  both go.
 
 - **The password screen is the heaviest page on the site.** Matching wp-admin's
   judgement means loading WordPress's own meter, which depends on jQuery and
