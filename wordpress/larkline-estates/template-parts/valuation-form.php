@@ -463,4 +463,37 @@ if ( is_wp_error( $larkline_areas ) ) {
 			<?php larkline_icon( 'arrow', 'icon-arrow' ); ?>
 		</button>
 	</div>
+
+	<?php
+	// Only shown once a privacy policy is actually published, so the link is
+	// never dead. The URL is WordPress's; only the wording is editable.
+	$larkline_privacy_url = get_privacy_policy_url();
+
+	if ( $larkline_privacy_url ) :
+		?>
+		<p class="pcl-body-s pcl-detail-on-light">
+			<?php
+			larkline_text(
+				'home.valuation.privacy_note',
+				array(
+					'label'      => __( 'Form: what happens to their details', 'larkline-estates' ),
+					'default'    => __( 'We use your details only to answer this request.', 'larkline-estates' ),
+					'max_length' => 160,
+				)
+			);
+			?>
+			<a class="pcl-text-link pcl-link-on-light" href="<?php echo esc_url( $larkline_privacy_url ); ?>">
+				<?php
+				larkline_text(
+					'home.valuation.privacy_link',
+					array(
+						'label'      => __( 'Form: link to the privacy policy', 'larkline-estates' ),
+						'default'    => __( 'How we handle them', 'larkline-estates' ),
+						'max_length' => 60,
+					)
+				);
+				?>
+			</a>
+		</p>
+	<?php endif; ?>
 </form>

@@ -1026,3 +1026,37 @@ add_action(
 		update_post_meta( $post_id, '_larkline_user_id', $user_id );
 	}
 );
+
+/**
+ * Keep the dashboard screens out of a visitor's search results.
+ *
+ * My properties, Edit property and My profile are screens for a signed-in
+ * agent, not pages anyone browses to. Left in the index, a visitor searching
+ * "property" was handed "Edit property" and then bounced to the sign-in
+ * screen. They are hidden from search for everyone: an agent reaches them
+ * from the strip at the top, never by searching the public site.
+ */
+add_action(
+	'pre_get_posts',
+	function ( $query ) {
+		if ( is_admin() || ! $query instanceof WP_Query || ! $query->is_main_query() || ! $query->is_search() ) {
+			return;
+		}
+
+		$hidden = array();
+
+		foreach ( larkline_dashboard_slugs() as $slug ) {
+			$page = get_page_by_path( $slug );
+
+			if ( $page ) {
+				$hidden[] = (int) $page->ID;
+			}
+		}
+
+		if ( ! $hidden ) {
+			return;
+		}
+
+		$query->set( 'post__not_in', array_merge( (array) $query->get( 'post__not_in' ), $hidden ) );
+	}
+);

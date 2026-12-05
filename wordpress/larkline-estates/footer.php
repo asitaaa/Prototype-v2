@@ -147,7 +147,7 @@ $larkline_in_stack = ! empty( $args['in_stack'] );
 	</div>
 
 	<div class="footer-bottom pcl-pad-tb-24 pcl-flex-row pcl-flex-wrap pcl-flex-justify-between pcl-gap-16 pcl-body-s pcl-detail-on-dark">
-		<p>
+		<p class="pcl-flex-row pcl-flex-wrap pcl-gap-16">
 			<?php
 			larkline_text(
 				'global.footer.copyright',
@@ -157,6 +157,23 @@ $larkline_in_stack = ! empty( $args['in_stack'] );
 				)
 			);
 			?>
+			<?php
+			// Published policies only, so the footer never carries a dead link.
+			$larkline_privacy_url = get_privacy_policy_url();
+
+			if ( $larkline_privacy_url ) :
+				?>
+				<a class="pcl-text-link pcl-link-on-dark" href="<?php echo esc_url( $larkline_privacy_url ); ?>"><?php
+					larkline_text(
+						'global.footer.privacy',
+						array(
+							'label'      => __( 'Footer: privacy link', 'larkline-estates' ),
+							'default'    => __( 'Privacy', 'larkline-estates' ),
+							'max_length' => 40,
+						)
+					);
+				?></a>
+			<?php endif; ?>
 		</p>
 		<p>
 			<?php

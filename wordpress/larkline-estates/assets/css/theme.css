@@ -1645,6 +1645,11 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
 .entry-content > * + * { margin-top: var(--pcl-size-24); }
 .entry-content > h2 { margin-top: var(--pcl-size-48); }
 .entry-content > h3 { margin-top: var(--pcl-size-40); }
+/* Headings inside written content are document headings, not page headlines.
+   The base tag sizes are display type and shout on a long read. */
+.entry-content h2 { font-size: var(--pcl-title-size-4); line-height: 125%; }
+.entry-content h3 { font-size: var(--pcl-title-size-5); line-height: 130%; }
+.entry-content h4, .entry-content h5, .entry-content h6 { font-size: var(--pcl-title-size-6); line-height: 130%; }
 .entry-content ul, .entry-content ol { padding-left: var(--pcl-size-24); }
 .entry-content ul { list-style: disc; }
 .entry-content ol { list-style: decimal; }
@@ -1698,6 +1703,7 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
 }
 .post-card-body { flex-grow: 1; }
 .post-meta-list { list-style: none; }
+.ways-out { list-style: none; }
 .post-meta-list li + li::before {
   content: "·";
   margin-right: var(--pcl-size-12);
