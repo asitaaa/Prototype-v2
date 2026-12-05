@@ -41,6 +41,7 @@ Written a test note to see if the sync works.
 | 17 | The office's photo in the strip should go somewhere too | Done | `dc91809`, and Novamira group `368ca3674f032bd160955d83c702a226` for the site side | Signed in as `asitaaa`, the initials at the top left now link to Agents in wp-admin. As the agent they still link to [My profile](https://asita3.sg-host.com/my-profile/). |
 | 18 | A floating mortgage calculator on every screen, closable, with a link in the header menu | Done | `879e6da`, and Novamira group `d307759b979b0b808b951dccd524f420` for the site side | [Any page on the live site](https://asita3.sg-host.com/) &mdash; the pill at the bottom left, or **Mortgage calculator** in the header menu. Close returns it to the pill. The same calculator is in the prototype's two pages. |
 | 19 | Give back-to-top the same clearance over the mobile contact bar | Done | `bc3ffbb`, and Novamira group `6698140bbbd3423f438460032e3e8f87` for the site side | [Orange Avenue Ranch](https://asita3.sg-host.com/homes/orange-avenue-ranch/) on a phone, scrolled down &mdash; the arrow and the calculator pill sit on one line, 16px above the WhatsApp/Call bar. It used to overlap it by 5px. |
+| 20 | The invisible pages: a privacy policy, dashboard screens out of search, and a way out of an empty search | Done | `973b37b`, and Novamira group `a20d9c51bf49024041d58ca866eab8da` for the site side | [The privacy policy](https://asita3.sg-host.com/privacy-policy/), linked beside the copyright in every footer and under the valuation form. Searching [“property”](https://asita3.sg-host.com/?s=property) no longer returns **Edit property**. [An empty search](https://asita3.sg-host.com/?s=zzzqqqnothingmatches) now offers three ways out. |
 
 Statuses are **Open**, **Doing**, **Done**, **Blocked** and **Won't**. Blocked
 always names what it is waiting on. Won't stays in the table rather than
@@ -115,3 +116,30 @@ menus never appear in the repository at all.
   form has a real error message because it really submits; and the journal
   cards are ordered by post date on the live site and by hand in the
   prototype.
+
+- **The audit of the invisible pages found five gaps; three were fixed.** Left
+  undone on purpose, by decision: **terms and conditions**, which a brochure
+  site with no transactions does not strictly need and which is worth adding
+  only to govern reuse of the listing photos, plans and tours; and a
+  **maintenance page**, skipped because WordPress shows its own message for the
+  few seconds a core update takes and there is no scheduled downtime. A cookie
+  banner was recommended against: the site sets no analytics, advertising or
+  tracking cookies, so there is nothing to consent to.
+
+- **Nobody who fills in the valuation form hears from the site again.** The
+  request reaches the office inbox and is stored as a private record, but the
+  person who typed their phone number gets only the message on screen. A short
+  auto-reply naming the agent for their city was proposed and not built.
+
+- **The privacy policy carries the fictional contact details.** Lincoln Avenue,
+  714-555-0100 and hello@larkline.example, matching the rest of the site. The
+  last paragraph of the page says so in italics. All of it must be replaced
+  with the real address, telephone number and email before launch, along with
+  the two-year retention period, which was chosen as a sensible default and not
+  by anyone with authority to choose it.
+
+- **The mortgage calculator pill sits on top of the footer on short pages.** On
+  the 404 and on an empty search the footer is inside the viewport, and the pill
+  covers the copyright line. It is the same family of problem as request 19, but
+  against the footer rather than the mobile contact bar. Found during the audit,
+  not fixed.
