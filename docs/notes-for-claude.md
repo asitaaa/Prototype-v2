@@ -42,6 +42,7 @@ Written a test note to see if the sync works.
 | 18 | A floating mortgage calculator on every screen, closable, with a link in the header menu | Done | `879e6da`, and Novamira group `d307759b979b0b808b951dccd524f420` for the site side | [Any page on the live site](https://asita3.sg-host.com/) &mdash; the pill at the bottom left, or **Mortgage calculator** in the header menu. Close returns it to the pill. The same calculator is in the prototype's two pages. |
 | 19 | Give back-to-top the same clearance over the mobile contact bar | Done | `bc3ffbb`, and Novamira group `6698140bbbd3423f438460032e3e8f87` for the site side | [Orange Avenue Ranch](https://asita3.sg-host.com/homes/orange-avenue-ranch/) on a phone, scrolled down &mdash; the arrow and the calculator pill sit on one line, 16px above the WhatsApp/Call bar. It used to overlap it by 5px. |
 | 20 | The invisible pages: a privacy policy, dashboard screens out of search, and a way out of an empty search | Done | `973b37b`, and Novamira group `a20d9c51bf49024041d58ca866eab8da` for the site side | [The privacy policy](https://asita3.sg-host.com/privacy-policy/), linked beside the copyright in every footer and under the valuation form. Searching [“property”](https://asita3.sg-host.com/?s=property) no longer returns **Edit property**. [An empty search](https://asita3.sg-host.com/?s=zzzqqqnothingmatches) now offers three ways out. |
+| 21 | Make the force-a-new-password tick actually force one, with a front-end screen, a strength meter and password suggestions | Done | `f1413b8` and `a753a48`, and Novamira group `fcc94c32e278a6f59005995241b7a575` for the site side | Tick **Make this agent choose a new password** on an agent, then sign in as them: every page sends you to [Choose a new password](https://asita3.sg-host.com/choose-a-new-password/) until you set one. The meter is WordPress's own, so `Larkline2026` reads **Very weak**, and the suggestion chips fill both boxes. Daniel Reyes is still flagged, so he will meet it at his next sign-in. |
 
 Statuses are **Open**, **Doing**, **Done**, **Blocked** and **Won't**. Blocked
 always names what it is waiting on. Won't stays in the table rather than
@@ -72,9 +73,11 @@ menus never appear in the repository at all.
   only their own uploads, and all 75 room photos belong to `asitaaa`. An agent can
   upload their own, but cannot pick from what is already there. Letting agents
   browse the shared library is a one-line change if that turns out to matter.
-- **Nothing enforces the force-password-reset flag.** It is recorded on the agent
-  and reads false everywhere, by request. Acting on it means catching the sign-in
-  and sending the agent to a password change first.
+- **The force-password-reset flag is enforced as of request 21.** A flagged
+  agent is held on Choose a new password until they set one. Two things it still
+  does not do: an agent who never signs in is never prompted, and setting a
+  password from the Signing in box does not tick the box for you, so the office
+  must do both if it wants the usual temporary-password flow.
 - **Two paths are built but unexercised.** Setting a password for an account
   other than your own has only ever hit the "this is your own account" branch,
   because there was one user at the time. And the sign-in screen has been checked
@@ -143,3 +146,22 @@ menus never appear in the repository at all.
   covers the copyright line. It is the same family of problem as request 19, but
   against the footer rather than the mobile contact bar. Found during the audit,
   not fixed.
+
+- **A throwaway login is left over from testing request 21.** The WordPress user
+  `larkline_pwtest` and the agent record "Password test (safe to remove)", ID 204,
+  which is now a draft. The account has a random password nobody holds and no
+  role at all, so it can do nothing, but it is still listed under Users. Not
+  deleted, because this site's instructions say to ask first. Say the word and
+  both go.
+
+- **The password screen is the heaviest page on the site.** Matching wp-admin's
+  judgement means loading WordPress's own meter, which depends on jQuery and
+  fetches zxcvbn, 803 KB, on the first keystroke. It loads on that one page and
+  nowhere else, and the media library was taken off it in the same change. A
+  hand-written scorer would be about a kilobyte, but it would not agree with
+  what wp-admin tells the same person.
+
+- **Two things the forced reset still does not do.** An agent who never signs in
+  is never prompted, and setting a password in the Signing in box does not tick
+  the force box for you, so the office must do both for the usual
+  temporary-password flow.
