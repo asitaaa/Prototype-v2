@@ -55,6 +55,36 @@ function larkline_on_dashboard_page() {
 }
 
 /**
+ * Is this the screen where an agent sets a password?
+ *
+ * @return bool
+ */
+function larkline_on_password_page() {
+	if ( ! is_user_logged_in() || ! function_exists( 'larkline_dashboard_slugs' ) ) {
+		return false;
+	}
+
+	$slugs = larkline_dashboard_slugs();
+
+	return isset( $slugs['password'] ) && is_page( $slugs['password'] );
+}
+
+/**
+ * The words the password screen builds its suggestions from.
+ *
+ * Plain, concrete and easy to retype, because a suggestion nobody can type is
+ * a suggestion nobody uses. Four of these and two digits is far harder to
+ * guess than the short tangle most people pick, and far easier to remember.
+ *
+ * @return array
+ */
+function larkline_password_words() {
+	$words = 'acorn amber anchor apple arbor arrow aspen autumn awning bakery balcony bamboo barley basket beacon beech bellows birch bishop blanket blossom bramble brick bridge bronze brook bucket bugle cabin cactus candle canvas canyon cedar cellar chalk cherry chimney cinder cistern clover cobble compass copper coral cottage cradle crayon creek crocus crown cypress daisy dahlia damson dawn delta dock donkey dovecote dune eagle east ember fallow fennel fern ferry fiddle finch flint forest fountain foxglove garden garland gable gravel grove hammock harbor hazel heather hedge hickory hollow honey hornbeam ivy jasmine juniper kestrel kettle lagoon lantern larch lattice laurel ledger lilac linden lintel lobby locust lupine magnolia mallow mantel maple marble marigold meadow mellow mesa mill mimosa mint mortar mulberry myrtle nectar nettle nutmeg oak olive orchard osprey otter paddock pantry parsley pasture pebble pecan pelican pepper pewter pigeon pillar pine plover plum porch poplar poppy prairie quail quarry quince rafter rampart raven reed ridge rosemary rowan rudder rushes saffron sage sandbar sapling savanna sawmill sedge sequoia shale shingle shutter silo sorrel spruce stable starling stepping stirrup stonecrop sumac summit sundial sycamore tamarind teak terrace thistle thrush timber trellis tulip tundra turret valley vane verbena vineyard walnut warbler weather wheat willow window wisteria yarrow yonder';
+
+	return array_values( array_unique( explode( ' ', $words ) ) );
+}
+
+/**
  * Print one icon from the sprite in the footer.
  *
  * Interface icons are structural design assets, so they stay in the theme.

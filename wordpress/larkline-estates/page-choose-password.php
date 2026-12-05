@@ -123,7 +123,7 @@ $larkline_snag   = isset( $_GET['problem'] ) ? sanitize_key( $_GET['problem'] ) 
 				</div>
 			<?php endif; ?>
 
-			<form class="pcl-card pcl-pad-32 pcl-flex-column pcl-gap-24" method="post"
+			<form class="pcl-card pcl-pad-32 pcl-flex-column pcl-gap-24" data-password-form method="post"
 				action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 
 				<input type="hidden" name="action" value="larkline_change_password">
@@ -150,6 +150,40 @@ $larkline_snag   = isset( $_GET['problem'] ) ? sanitize_key( $_GET['problem'] ) 
 					</label>
 					<input class="field" id="larkline-new-password" name="larkline_new_password"
 						type="password" autocomplete="new-password" required minlength="10">
+
+					<?php /* Filled in by the script, using WordPress's own scoring. */ ?>
+					<span class="strength" data-strength hidden>
+						<span class="strength-track" aria-hidden="true"><span class="strength-bar" data-strength-bar></span></span>
+						<span class="strength-readout pcl-body-s" data-strength-readout role="status" aria-live="polite"></span>
+					</span>
+
+					<?php
+					/* The five words the meter can say, kept in the HTML so a
+					   translation plugin finds them and the office can reword
+					   them. The script only chooses between them. */
+					$larkline_strengths = array(
+						'short'    => array( 'password.strength_weakest', __( 'Very weak', 'larkline-estates' ) ),
+						'bad'      => array( 'password.strength_weak', __( 'Weak', 'larkline-estates' ) ),
+						'good'     => array( 'password.strength_medium', __( 'Medium', 'larkline-estates' ) ),
+						'strong'   => array( 'password.strength_strong', __( 'Strong', 'larkline-estates' ) ),
+						'mismatch' => array( 'password.strength_mismatch', __( 'The two do not match', 'larkline-estates' ) ),
+					);
+					?>
+					<span class="pencil-reveal" hidden>
+						<?php foreach ( $larkline_strengths as $larkline_key => $larkline_word ) : ?>
+							<span data-strength-label="<?php echo esc_attr( $larkline_key ); ?>"><?php
+								larkline_text(
+									$larkline_word[0],
+									array(
+										'label'      => __( 'Password screen: strength word', 'larkline-estates' ),
+										'default'    => $larkline_word[1],
+										'max_length' => 40,
+									)
+								);
+							?></span>
+						<?php endforeach; ?>
+					</span>
+
 					<p class="pcl-body-s pcl-detail-on-light">
 						<?php
 						larkline_text(
@@ -162,6 +196,35 @@ $larkline_snag   = isset( $_GET['problem'] ) ? sanitize_key( $_GET['problem'] ) 
 						);
 						?>
 					</p>
+				</div>
+
+				<?php /* Shown only once the script has generated some. Nothing here is required. */ ?>
+				<div class="suggestions pcl-flex-column pcl-gap-12" data-suggestions hidden>
+					<p class="pcl-body-s pcl-detail-on-light">
+						<?php
+						larkline_text(
+							'password.suggest_intro',
+							array(
+								'label'      => __( 'Password screen: suggestions intro', 'larkline-estates' ),
+								'default'    => __( 'Stuck for one? Take any of these, or ignore them.', 'larkline-estates' ),
+								'max_length' => 120,
+							)
+						);
+						?>
+					</p>
+					<ul class="suggestion-list pcl-flex-column pcl-gap-8" data-suggestion-list></ul>
+					<button class="btn-plain" type="button" data-suggest-more>
+						<?php
+						larkline_text(
+							'password.suggest_more',
+							array(
+								'label'      => __( 'Password screen: another set of suggestions', 'larkline-estates' ),
+								'default'    => __( 'Show me different ones', 'larkline-estates' ),
+								'max_length' => 40,
+							)
+						);
+						?>
+					</button>
 				</div>
 
 				<div class="field-group pcl-gap-8">

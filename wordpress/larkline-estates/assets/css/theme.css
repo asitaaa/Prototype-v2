@@ -1704,6 +1704,37 @@ a:hover .photo-frame img, .photo-frame:hover img { transform: scale(1.04); }
 .post-card-body { flex-grow: 1; }
 .post-meta-list { list-style: none; }
 .ways-out { list-style: none; }
+
+/* ---------- Password screen ---------- */
+/* The bar grows and darkens as the password gets better, so it reads without
+   needing a colour the palette does not have. The word beside it is the real
+   signal, and it comes from the HTML. */
+.strength { display: flex; align-items: center; gap: var(--pcl-size-12); }
+.strength-track {
+  flex-grow: 1;
+  height: var(--pcl-size-4);
+  overflow: hidden;
+  border-radius: var(--pcl-radius-full);
+  background-color: var(--pcl-primary-light-2);
+}
+.strength-bar {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: var(--pcl-radius-full);
+  background-color: var(--pcl-primary-dark-3);
+  transition: width var(--speed-medium) var(--ease), background-color var(--speed-medium) var(--ease);
+}
+.strength[data-level="short"] .strength-bar { width: 25%; }
+.strength[data-level="bad"] .strength-bar { width: 50%; }
+.strength[data-level="good"] .strength-bar { width: 75%; background-color: var(--pcl-primary-brand-1); }
+.strength[data-level="strong"] .strength-bar { width: 100%; background-color: var(--pcl-primary-dark-1); }
+.strength[data-level="mismatch"] .strength-bar { width: 100%; background-color: var(--pcl-primary-brand-2); }
+.strength-readout { white-space: nowrap; color: var(--pcl-primary-dark-3); }
+.strength[data-level="mismatch"] .strength-readout { color: var(--pcl-primary-brand-2); }
+
+.suggestion-list { list-style: none; }
+.password-suggestion { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
 .post-meta-list li + li::before {
   content: "·";
   margin-right: var(--pcl-size-12);

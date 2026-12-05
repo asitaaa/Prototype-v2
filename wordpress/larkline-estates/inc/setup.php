@@ -73,7 +73,7 @@ function larkline_assets() {
 		array( 'strategy' => 'defer', 'in_footer' => true )
 	);
 
-	if ( larkline_on_dashboard_page() ) {
+	if ( larkline_on_dashboard_page() && ! larkline_on_password_page() ) {
 		if ( current_user_can( 'upload_files' ) ) {
 			wp_enqueue_media();
 		}
@@ -92,6 +92,46 @@ function larkline_assets() {
 			array(
 				'chooseTitle'  => __( 'Choose a room photo', 'larkline-estates' ),
 				'chooseButton' => __( 'Use photo', 'larkline-estates' ),
+			)
+		);
+	}
+
+	if ( larkline_on_password_page() ) {
+		// WordPress's own meter, so an agent sees the same judgement the
+		// admin screens give. It brings zxcvbn with it, which is a large
+		// file, so it loads on this one page and nowhere else.
+		wp_enqueue_script( 'password-strength-meter' );
+
+		wp_enqueue_script(
+			'larkline-password-screen',
+			LARKLINE_URI . '/assets/js/password-screen.js',
+			array( 'password-strength-meter' ),
+			LARKLINE_VERSION,
+			array( 'strategy' => 'defer', 'in_footer' => true )
+		);
+
+		$larkline_user = wp_get_current_user();
+
+		wp_localize_script(
+			'larkline-password-screen',
+			'larklinePassword',
+			array(
+				// Scored against, so "larkline" or the agent's own name never
+				// counts as strong.
+				'blacklist' => array_values(
+					array_unique(
+						array_filter(
+								array(
+								'larkline',
+								'larkline estates',
+								get_bloginfo( 'name' ),
+								$larkline_user->user_login,
+								$larkline_user->display_name,
+							)
+						)
+					)
+				),
+				'words'     => larkline_password_words(),
 			)
 		);
 	}
