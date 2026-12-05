@@ -21,13 +21,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The slugs of the two pages this feature needs.
+ * The slugs of the pages this feature needs.
  */
 function larkline_dashboard_slugs() {
 	return array(
 		'dashboard' => 'my-properties',
 		'editor'    => 'edit-property',
 		'profile'   => 'my-profile',
+		'password'  => 'choose-a-new-password',
 	);
 }
 
@@ -1058,5 +1059,152 @@ add_action(
 		}
 
 		$query->set( 'post__not_in', array_merge( (array) $query->get( 'post__not_in' ), $hidden ) );
+	}
+);
+
+/**
+ * Must this agent choose a new password before they do anything else?
+ *
+ * The office sets the flag in the Signing in box. Until this was written it
+ * recorded the intention and nothing read it, so ticking the box did nothing.
+ *
+ * @param int $user_id WordPress user.
+ * @return bool
+ */
+function larkline_dashboard_must_change_password( $user_id ) {
+	$user_id = (int) $user_id;
+
+	if ( ! $user_id ) {
+		return false;
+	}
+
+	$agent = larkline_dashboard_agent_for_user( $user_id );
+
+	if ( ! $agent ) {
+		return false;
+	}
+
+	return (bool) (int) get_post_meta( $agent->ID, '_larkline_force_password_reset', true );
+}
+
+/**
+ * Hold a flagged agent on the password screen until they have chosen one.
+ *
+ * Only the front end is guarded. admin-post.php, the REST API and wp-login
+ * never reach template_redirect, so signing out and saving the new password
+ * both still work. If the page is missing nothing is enforced, because
+ * redirecting to a page that does not exist would be a loop.
+ */
+add_action(
+	'template_redirect',
+	function () {
+		if ( ! is_user_logged_in() ) {
+			return;
+		}
+
+		$slugs = larkline_dashboard_slugs();
+
+		if ( is_page( $slugs['password'] ) ) {
+			return;
+		}
+
+		if ( ! get_page_by_path( $slugs['password'] ) ) {
+			return;
+		}
+
+		if ( ! larkline_dashboard_must_change_password( get_current_user_id() ) ) {
+			return;
+		}
+
+		wp_safe_redirect( larkline_dashboard_url( 'password' ) );
+		exit;
+	},
+	2
+);
+
+/**
+ * What a new password has to clear before it is accepted.
+ *
+ * @param string  $new     The proposed password.
+ * @param string  $repeat  The same thing typed again.
+ * @param WP_User $user    Whose account it is.
+ * @return string Problem key, or an empty string when it is fine.
+ */
+function larkline_dashboard_password_problem( $new, $repeat, $user ) {
+	if ( '' === trim( $new ) ) {
+		return 'empty';
+	}
+
+	if ( $new !== $repeat ) {
+		return 'mismatch';
+	}
+
+	if ( mb_strlen( $new ) < 10 ) {
+		return 'short';
+	}
+
+	$own = array( strtolower( $user->user_login ), strtolower( $user->user_email ) );
+
+	if ( in_array( strtolower( $new ), $own, true ) ) {
+		return 'obvious';
+	}
+
+	if ( wp_check_password( $new, $user->user_pass, $user->ID ) ) {
+		return 'same';
+	}
+
+	return '';
+}
+
+/**
+ * Saving the new password.
+ *
+ * Setting a password signs the account out of every device, which is the
+ * point. This browser is signed straight back in, so the agent lands on
+ * their own properties rather than at the login screen.
+ */
+add_action(
+	'admin_post_larkline_change_password',
+	function () {
+		$user_id = get_current_user_id();
+
+		if ( ! $user_id || ! larkline_dashboard_user_may_use( $user_id ) ) {
+			wp_die( esc_html__( 'You cannot change a password with this account.', 'larkline' ), '', array( 'response' => 403 ) );
+		}
+
+		check_admin_referer( 'larkline_password_save', 'larkline_password_nonce' );
+
+		$user = get_userdata( $user_id );
+
+		if ( ! $user ) {
+			wp_die( esc_html__( 'That account no longer exists.', 'larkline' ), '', array( 'response' => 403 ) );
+		}
+
+		// Passwords are not sanitised: every character a person chose is part
+		// of it, and WordPress hashes the raw string.
+		$new    = isset( $_POST['larkline_new_password'] ) ? (string) wp_unslash( $_POST['larkline_new_password'] ) : '';
+		$repeat = isset( $_POST['larkline_new_password_repeat'] ) ? (string) wp_unslash( $_POST['larkline_new_password_repeat'] ) : '';
+
+		$problem = larkline_dashboard_password_problem( $new, $repeat, $user );
+
+		if ( '' !== $problem ) {
+			wp_safe_redirect( larkline_dashboard_url( 'password', array( 'problem' => $problem ) ) );
+			exit;
+		}
+
+		wp_set_password( $new, $user_id );
+
+		// wp_set_password() destroyed every session, this one included.
+		wp_set_current_user( $user_id );
+		wp_set_auth_cookie( $user_id, false );
+
+		$agent = larkline_dashboard_agent_for_user( $user_id );
+
+		if ( $agent ) {
+			update_post_meta( $agent->ID, '_larkline_force_password_reset', 0 );
+		}
+
+		wp_safe_redirect( larkline_dashboard_url( 'dashboard', array( 'password' => 'changed' ) ) );
+		exit;
 	}
 );

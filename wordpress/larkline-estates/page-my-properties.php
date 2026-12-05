@@ -69,6 +69,20 @@ $larkline_may   = $larkline_ready && larkline_dashboard_user_may_use( $larkline_
 			<?php endif; ?>
 		</div>
 
+		<?php if ( isset( $_GET['password'] ) && 'changed' === sanitize_key( $_GET['password'] ) ) : ?>
+			<p class="form-note form-note--good pcl-body-m pcl-rounded-m pcl-pad-20 narrow" role="status">
+				<?php
+				larkline_text(
+					'dashboard.password_changed',
+					array(
+						'label'   => __( 'Dashboard: password changed', 'larkline-estates' ),
+						'default' => __( 'Your new password is set. Your other devices have been signed out.', 'larkline-estates' ),
+					)
+				);
+				?>
+			</p>
+		<?php endif; ?>
+
 		<?php if ( isset( $_GET['deleted'] ) ) : ?>
 			<p class="form-note form-note--good pcl-body-m pcl-rounded-m pcl-pad-20 narrow" role="status">
 				<?php
