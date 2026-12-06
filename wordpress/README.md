@@ -13,6 +13,17 @@ that works with the Pencilino plugin. Live at https://asita3.sg-host.com/
   area taxonomy, the valuation form handling, and the shared look and behaviour
   of the hand-built field screens, so a redesign never takes them away. Each one
   is a separate snippet that can be switched off on its own.
+- `plugins/` — custom plugins installed on the live site, mirrored here so they
+  exist in version control. **Agent Manager** is the office's own screen for the
+  Agents collection and the WordPress account each agent signs in with; it stores
+  no agents of its own, reading and writing the same `larkline_agent` records and
+  the same `_larkline_user_id` meta the theme's dashboard uses. Its own README
+  documents it.
+
+  This is a mirror, not the deployment: the server copy under
+  `wp-content/plugins/agent-manager/` is what runs. Nothing installs from here, so
+  after changing a plugin on the server, copy it back and say so in the request
+  row, and compare file hashes rather than trusting that the two are in step.
 
 The file names here are numbered for reading order; FluentSnippets names its own
 files after the snippet (`02-homes.php` is `2-larkline-homes.php` on the server,

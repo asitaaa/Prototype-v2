@@ -1,0 +1,264 @@
+/* Agent Manager. Scoped to .agmgr-app so it behaves the same in wp-admin
+   and on the generated page, whatever the theme does. */
+
+.agmgr-app {
+	--agmgr-bg: #fff;
+	--agmgr-ink: #1d2327;
+	--agmgr-muted: #646970;
+	--agmgr-line: #dcdfe3;
+	--agmgr-accent: #2271b1;
+	--agmgr-soft: #f6f7f8;
+	max-width: 1180px;
+	margin: 0 auto;
+	color: var(--agmgr-ink);
+	font-size: 14px;
+	line-height: 1.5;
+	box-sizing: border-box;
+}
+.agmgr-app *,
+.agmgr-app *::before,
+.agmgr-app *::after { box-sizing: inherit; }
+
+.agmgr-topbar {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0 0 0.75rem;
+	border-bottom: 1px solid var(--agmgr-line);
+	margin-bottom: 1rem;
+}
+.agmgr-topbar h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+.agmgr-sub { margin: 0.15rem 0 0; color: var(--agmgr-muted); font-size: 0.85rem; }
+
+/* Two columns: the form beside the list, so neither is a long scroll. */
+.agmgr-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 300px;
+	gap: 1rem;
+	align-items: start;
+}
+@media (max-width: 900px) {
+	.agmgr-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.agmgr-card {
+	background: var(--agmgr-bg);
+	border: 1px solid var(--agmgr-line);
+	border-radius: 8px;
+	padding: 1rem 1.15rem 1.15rem;
+}
+.agmgr-card__title {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0 0 0.9rem;
+	font-size: 1.05rem;
+}
+.agmgr-card--list { position: sticky; top: 2rem; padding: 1rem 0.65rem; }
+
+/* Identity row: photo beside name/status. */
+.agmgr-identity { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 0.5rem; }
+.agmgr-identity__fields { flex: 1 1 auto; min-width: 0; }
+.agmgr-photo {
+	flex: 0 0 96px;
+	width: 96px;
+	height: 96px;
+	border: 1px solid var(--agmgr-line);
+	border-radius: 8px;
+	overflow: hidden;
+	background: var(--agmgr-soft);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.agmgr-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.agmgr-photo__empty { color: var(--agmgr-muted); font-size: 0.72rem; text-align: center; }
+
+/* Fields. */
+.agmgr-field { margin: 0 0 0.6rem; }
+.agmgr-field label { display: block; font-weight: 600; font-size: 0.78rem; margin-bottom: 0.2rem; }
+.agmgr-app input[type="text"],
+.agmgr-app input[type="email"],
+.agmgr-app input[type="url"],
+.agmgr-app input[type="number"],
+.agmgr-app input[type="file"],
+.agmgr-app select,
+.agmgr-app textarea {
+	width: 100%;
+	max-width: 100%;
+	padding: 0.4rem 0.5rem;
+	border: 1px solid var(--agmgr-line);
+	border-radius: 5px;
+	background: #fff;
+	color: inherit;
+	font: inherit;
+	line-height: 1.4;
+}
+.agmgr-app textarea { resize: vertical; }
+.agmgr-app input:focus,
+.agmgr-app select:focus,
+.agmgr-app textarea:focus { outline: 2px solid var(--agmgr-accent); outline-offset: 1px; border-color: var(--agmgr-accent); }
+.agmgr-row { display: flex; gap: 0.6rem; }
+.agmgr-row .agmgr-field { flex: 1 1 auto; }
+.agmgr-field--narrow { max-width: 90px; }
+.agmgr-check { margin: 0 0 0.5rem; font-size: 0.82rem; }
+.agmgr-check input { margin-right: 0.35rem; }
+.agmgr-hint { color: var(--agmgr-muted); font-size: 0.8rem; margin: 0.25rem 0; }
+
+.agmgr-group { border: 0; border-top: 1px solid var(--agmgr-line); margin: 0.9rem 0 0; padding: 0.7rem 0 0; }
+.agmgr-group legend {
+	padding: 0;
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--agmgr-muted);
+}
+.agmgr-group__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 0.75rem; }
+.agmgr-group__grid .agmgr-field--wide { grid-column: 1 / -1; }
+@media (max-width: 700px) { .agmgr-group__grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Taxonomy terms as chips. */
+.agmgr-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.agmgr-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.2rem 0.55rem;
+	border: 1px solid var(--agmgr-line);
+	border-radius: 999px;
+	font-size: 0.8rem;
+	cursor: pointer;
+	background: #fff;
+}
+.agmgr-tag:has(input:checked) { border-color: var(--agmgr-accent); background: #eef5fb; color: var(--agmgr-accent); }
+.agmgr-tag input { margin: 0; }
+
+/* Buttons. */
+.agmgr-actions { display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+.agmgr-btn {
+	display: inline-block;
+	padding: 0.45rem 0.9rem;
+	border: 1px solid var(--agmgr-line);
+	border-radius: 5px;
+	background: #fff;
+	color: var(--agmgr-ink);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+.agmgr-btn--primary { background: var(--agmgr-accent); border-color: var(--agmgr-accent); color: #fff; }
+.agmgr-btn--primary:hover { filter: brightness(1.08); }
+.agmgr-btn--ghost:hover { border-color: var(--agmgr-accent); color: var(--agmgr-accent); }
+.agmgr-app .agmgr-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* Status pills. */
+.agmgr-pill {
+	padding: 0.1rem 0.5rem;
+	border-radius: 999px;
+	font-size: 0.68rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	background: var(--agmgr-soft);
+	color: var(--agmgr-muted);
+	white-space: nowrap;
+}
+.agmgr-pill--publish { background: #e6f4ea; color: #1a7f37; }
+.agmgr-pill--draft { background: #fdf0d5; color: #8a6116; }
+.agmgr-pill--private { background: #eae6f5; color: #5a4a9c; }
+
+/* Agent list. */
+.agmgr-list { list-style: none; margin: 0; padding: 0; max-height: 70vh; overflow-y: auto; }
+.agmgr-list__item { display: flex; align-items: center; border-radius: 6px; }
+.agmgr-list__item.is-current { background: #eef5fb; }
+.agmgr-list__item:hover { background: var(--agmgr-soft); }
+.agmgr-list__main {
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 0.45rem 0.5rem;
+	text-decoration: none;
+	color: inherit;
+}
+.agmgr-list__text { flex: 1 1 auto; min-width: 0; }
+.agmgr-list__text strong { display: block; font-size: 0.88rem; line-height: 1.25; }
+.agmgr-list__text small { display: block; color: var(--agmgr-muted); font-size: 0.74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agmgr-avatar {
+	flex: 0 0 34px;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	overflow: hidden;
+	background: var(--agmgr-soft);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.agmgr-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.agmgr-avatar__initial { font-weight: 700; color: var(--agmgr-muted); }
+.agmgr-trash {
+	border: 0;
+	background: none;
+	color: var(--agmgr-muted);
+	font-size: 1.1rem;
+	line-height: 1;
+	padding: 0.35rem 0.5rem;
+	cursor: pointer;
+	border-radius: 4px;
+}
+.agmgr-trash:hover { color: #b32d2e; background: #fdeaea; }
+
+/* Linked user. */
+.agmgr-linkbox { border-top: 1px solid var(--agmgr-line); margin-top: 1.1rem; padding-top: 0.8rem; }
+.agmgr-linkbox h3 { margin: 0 0 0.5rem; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--agmgr-muted); }
+.agmgr-linkform { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem; }
+.agmgr-linkform select { width: auto; min-width: 220px; }
+.agmgr-unlink { border: 0; background: none; color: #b32d2e; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+
+/* Notices. */
+.agmgr-notice { border-left: 4px solid var(--agmgr-accent); background: var(--agmgr-soft); padding: 0.5rem 0.9rem; margin: 0 0 1rem; border-radius: 0 5px 5px 0; }
+.agmgr-notice p { margin: 0; }
+.agmgr-notice--error { border-left-color: #d63638; background: #fdeaea; }
+.agmgr-notice--success { border-left-color: #1a7f37; background: #e6f4ea; }
+.agmgr-notice--info { border-left-color: #b26b00; background: #fcf3e4; }
+
+/* The agent role panel: full width above the two columns, and the only card
+   that is not inside the grid, so it carries its own bottom margin. */
+.agmgr-card--role { margin: 0 0 1.25rem; }
+.agmgr-card--role .agmgr-actions { margin-top: 0.75rem; }
+.agmgr-card--role .agmgr-hint { margin: 0.5rem 0 0; }
+
+/* Keep wp-admin's own screens tidy too. */
+.agmgr-wrap .agmgr-notice { max-width: 760px; }
+
+/* Create-user dialog. */
+.agmgr-dialog {
+	border: 1px solid var(--agmgr-line, #dcdfe3);
+	border-radius: 10px;
+	padding: 1.1rem 1.25rem 1.25rem;
+	width: min(420px, calc(100vw - 2rem));
+	color: #1d2327;
+	background: #fff;
+	box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+	font-size: 14px;
+}
+.agmgr-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+.agmgr-dialog h3 { margin: 0 0 0.3rem; font-size: 1.05rem; }
+.agmgr-dialog .agmgr-field label { display: block; font-weight: 600; font-size: 0.78rem; margin-bottom: 0.2rem; }
+.agmgr-dialog input {
+	width: 100%;
+	padding: 0.4rem 0.5rem;
+	border: 1px solid var(--agmgr-line, #dcdfe3);
+	border-radius: 5px;
+	font: inherit;
+}
+.agmgr-dialog__error { background: #fdeaea; border-left: 3px solid #d63638; padding: 0.4rem 0.6rem; margin: 0.5rem 0 0; font-size: 0.85rem; }
+.agmgr-dialog .agmgr-actions { margin-top: 0.9rem; }
+.agmgr-dialog__warn { background: #fdf0d5; border-left: 3px solid #dba617; padding: 0.5rem 0.65rem; margin: 0.6rem 0 0; font-size: 0.85rem; }
+.agmgr-prop { flex: 1 1 auto; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agmgr-linkbox .agmgr-linkform select { min-width: 160px; }
