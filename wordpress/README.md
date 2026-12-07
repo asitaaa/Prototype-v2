@@ -10,9 +10,10 @@ that works with the Pencilino plugin. Live at https://asita3.sg-host.com/
   `pcl-` prefix. Project classes carry no prefix.
 - `snippets/` — the site's own code, as it is stored in FluentSnippets. These are
   not theme files: they register the Homes and Agents collections, the service
-  area taxonomy, the valuation form handling, and the shared look and behaviour
-  of the hand-built field screens, so a redesign never takes them away. Each one
-  is a separate snippet that can be switched off on its own.
+  area taxonomy, the valuation form handling, the shared look and behaviour
+  of the hand-built field screens, and the colour of the admin menu icons, so a
+  redesign never takes them away. Each one is a separate snippet that can be
+  switched off on its own.
 - `plugins/` — custom plugins installed on the live site, mirrored here so they
   exist in version control. **Agent Manager** is the office's own screen for the
   Agents collection and the WordPress account each agent signs in with; it stores
